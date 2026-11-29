@@ -1,9 +1,14 @@
 package com.mycompany.swing;
 
 import java.awt.*;
+import java.io.File;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.sql.*;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.Properties;
 import java.util.Random;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -164,11 +169,21 @@ class Bed {
     }
 
     public String getSupportSummary() {
-        ArrayList<String> supports = new ArrayList<>();
-        if (hasVentilator) supports.add("Ventilator");
-        if (hasMonitor) supports.add("Monitor");
-        if (hasOxygen) supports.add("Oxygen");
-        return supports.isEmpty() ? "Basic Bed" : String.join(", ", supports);
+        return formatSupportSummary(hasVentilator, hasMonitor, hasOxygen);
+    }
+
+    public static String formatSupportSummary(boolean hasVentilator, boolean hasMonitor, boolean hasOxygen) {
+        StringBuilder summary = new StringBuilder();
+        if (hasVentilator) summary.append("Ventilator");
+        if (hasMonitor) {
+            if (summary.length() > 0) summary.append(", ");
+            summary.append("Monitor");
+        }
+        if (hasOxygen) {
+            if (summary.length() > 0) summary.append(", ");
+            summary.append("Oxygen");
+        }
+        return summary.length() == 0 ? "Basic Bed" : summary.toString();
     }
 }
 
@@ -225,52 +240,355 @@ class Billing extends Bill {
     }
 }
 
-class HospitalDashboardState {
-    private final ArrayList<Bed> bedList = new ArrayList<>();
+class DatabaseManager {
+    private static final String SERVER_URL = "jdbc:mysql://localhost:3306/?useSSL=false&allowPublicKeyRetrieval=true";
+    private static final String DB_NAME = "hospital_management";
+    private static final String DB_URL = "jdbc:mysql://localhost:3306/" + DB_NAME + "?useSSL=false&allowPublicKeyRetrieval=true";
+    private static final String USER = "root";
+    private static final String PASSWORD = "";
+    private static boolean classpathDriverChecked = false;
+    private static boolean classpathDriverAvailable = false;
+    private static Driver externalMysqlDriver = null;
 
-    public HospitalDashboardState() {
-        bedList.add(new Bed("C-101", "Cabin", "VIP Single", true, true, true));
-        bedList.add(new Bed("C-102", "Cabin", "Deluxe AC", false, true, true));
-        bedList.add(new Bed("C-103", "Cabin", "Double AC", false, false, true));
-        bedList.add(new Bed("C-104", "Cabin", "Non-AC Cabin", false, false, false));
-        bedList.add(new Bed("C-105", "Cabin", "VIP Single", true, true, true));
-        bedList.add(new Bed("C-106", "Cabin", "Deluxe AC", false, true, true));
-        bedList.add(new Bed("C-107", "Cabin", "Double AC", false, false, true));
-        bedList.add(new Bed("C-108", "Cabin", "Non-AC Cabin", false, false, false));
+    private static synchronized Connection openConnection(String url) throws SQLException {
+        if (!classpathDriverChecked) {
+            classpathDriverChecked = true;
+            try {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                classpathDriverAvailable = true;
+            } catch (ClassNotFoundException ignored) {
+                classpathDriverAvailable = false;
+            }
+        }
 
-        bedList.add(new Bed("W-201", "Ward", "Male Ward", false, true, true));
-        bedList.add(new Bed("W-202", "Ward", "Female Ward", false, false, true));
-        bedList.add(new Bed("W-203", "Ward", "Pediatric (Child) Ward", false, true, true));
-        bedList.add(new Bed("W-204", "Ward", "Isolation Ward", true, true, true));
-        bedList.add(new Bed("W-205", "Ward", "Male Ward", false, true, true));
-        bedList.add(new Bed("W-206", "Ward", "Female Ward", false, false, true));
-        bedList.add(new Bed("W-207", "Ward", "Pediatric (Child) Ward", false, true, true));
-        bedList.add(new Bed("W-208", "Ward", "Isolation Ward", true, true, true));
+        if (classpathDriverAvailable) {
+            return DriverManager.getConnection(url, USER, PASSWORD);
+        }
 
-        bedList.get(0).assignPatient("P-101 (Karim Ullah)", "2026-07-24", "Dr. Rahman / Nurse Sarah");
+        if (externalMysqlDriver == null) {
+            File jarFile = findMysqlConnectorJar();
+            if (jarFile == null) {
+                throw new SQLException(
+                    "MySQL JDBC driver JAR (mysql-connector-j-*.jar) not found in classpath or lib/ folder."
+                );
+            }
+            try {
+                URLClassLoader loader = new URLClassLoader(
+                    new URL[]{jarFile.toURI().toURL()},
+                    DatabaseManager.class.getClassLoader()
+                );
+                Class<?> driverClass = Class.forName("com.mysql.cj.jdbc.Driver", true, loader);
+                externalMysqlDriver = (Driver) driverClass.getDeclaredConstructor().newInstance();
+            } catch (Exception ex) {
+                throw new SQLException("Failed to load MySQL driver from " + jarFile.getAbsolutePath() + ": " + ex.getMessage(), ex);
+            }
+        }
+
+        Properties props = new Properties();
+        props.setProperty("user", USER);
+        props.setProperty("password", PASSWORD);
+        Connection conn = externalMysqlDriver.connect(url, props);
+        if (conn == null) {
+            throw new SQLException("MySQL driver rejected JDBC URL: " + url);
+        }
+        return conn;
     }
 
-    public ArrayList<Bed> getBedList() 
-    { 
-        return bedList; 
+    private static File findMysqlConnectorJar() {
+        String[] candidateDirs = {
+            "lib",
+            "../lib",
+            "../../lib",
+            "../../../lib",
+            "Hospital-Management-System/lib"
+        };
+        for (String dirPath : candidateDirs) {
+            File found = findJarInDir(new File(dirPath));
+            if (found != null) return found;
+        }
+
+        File fromUserDir = searchParentsForLib(new File(System.getProperty("user.dir")).getAbsoluteFile());
+        if (fromUserDir != null) return fromUserDir;
+
+        String cmd = System.getProperty("sun.java.command", "");
+        if (!cmd.isEmpty()) {
+            int javaIdx = cmd.indexOf(".java");
+            String pathCandidate = (javaIdx >= 0) ? cmd.substring(0, javaIdx + 5).trim() : cmd.trim();
+            File cmdFile = new File(pathCandidate).getAbsoluteFile();
+            File fromCmd = searchParentsForLib(cmdFile.isDirectory() ? cmdFile : cmdFile.getParentFile());
+            if (fromCmd != null) return fromCmd;
+        }
+
+        try {
+            File codeLocation = new File(DatabaseManager.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            File dir = codeLocation.isDirectory() ? codeLocation : codeLocation.getParentFile();
+            return searchParentsForLib(dir);
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private static File searchParentsForLib(File startDir) {
+        File dir = startDir;
+        for (int i = 0; i < 6 && dir != null; i++) {
+            File found = findJarInDir(new File(dir, "lib"));
+            if (found != null) return found;
+            dir = dir.getParentFile();
+        }
+        return null;
+    }
+
+    private static File findJarInDir(File dir) {
+        if (!dir.exists() || !dir.isDirectory()) return null;
+        File[] files = dir.listFiles((d, name) -> name.startsWith("mysql-connector") && name.endsWith(".jar"));
+        return (files != null && files.length > 0) ? files[0] : null;
+    }
+
+    public Connection getConnection() throws SQLException {
+        return openConnection(DB_URL);
+    }
+
+    public void initializeDatabase() throws SQLException {
+        try (Connection serverConn = openConnection(SERVER_URL);
+             Statement st = serverConn.createStatement()) {
+            st.executeUpdate("CREATE DATABASE IF NOT EXISTS " + DB_NAME);
+        }
+
+        try (Connection conn = getConnection();
+             Statement st = conn.createStatement()) {
+            st.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS patient ("
+                + "patient_id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "name VARCHAR(100) NOT NULL, "
+                + "age INT, "
+                + "gender VARCHAR(20), "
+                + "phone VARCHAR(20), "
+                + "address VARCHAR(255), "
+                + "blood_group VARCHAR(10), "
+                + "symptoms VARCHAR(500))"
+            );
+            st.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS doctor ("
+                + "doctor_id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "name VARCHAR(100) NOT NULL, "
+                + "specialization VARCHAR(100), "
+                + "available_time VARCHAR(100), "
+                + "phone VARCHAR(20), "
+                + "email VARCHAR(100), "
+                + "chamber_no VARCHAR(20), "
+                + "consultation_fee DECIMAL(10,2))"
+            );
+            st.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS appointment ("
+                + "appointment_id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "patient_id INT NOT NULL, "
+                + "doctor_id INT NOT NULL, "
+                + "appointment_date DATE, "
+                + "appointment_time TIME, "
+                + "reason VARCHAR(255), "
+                + "status VARCHAR(30) DEFAULT 'Scheduled', "
+                + "FOREIGN KEY (patient_id) REFERENCES patient(patient_id), "
+                + "FOREIGN KEY (doctor_id) REFERENCES doctor(doctor_id))"
+            );
+            st.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS bed ("
+                + "bed_id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "bed_number VARCHAR(20), "
+                + "room_number VARCHAR(20), "
+                + "main_category VARCHAR(30), "
+                + "sub_category VARCHAR(60), "
+                + "status VARCHAR(30) DEFAULT 'Available', "
+                + "patient_identifier VARCHAR(120) DEFAULT 'None', "
+                + "admission_date VARCHAR(30) DEFAULT 'N/A', "
+                + "assigned_staff VARCHAR(120) DEFAULT 'None', "
+                + "has_ventilator BOOLEAN DEFAULT FALSE, "
+                + "has_monitor BOOLEAN DEFAULT FALSE, "
+                + "has_oxygen BOOLEAN DEFAULT FALSE)"
+            );
+            st.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS staff_member ("
+                + "staff_id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "name VARCHAR(100), "
+                + "position VARCHAR(100), "
+                + "shift VARCHAR(50), "
+                + "status VARCHAR(30) DEFAULT 'On-Duty', "
+                + "phone VARCHAR(20), "
+                + "email VARCHAR(100))"
+            );
+            st.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS bill ("
+                + "bill_id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "patient_id INT NOT NULL, "
+                + "consultation_charge DECIMAL(10,2) DEFAULT 0, "
+                + "room_charge DECIMAL(10,2) DEFAULT 0, "
+                + "medicine_charge DECIMAL(10,2) DEFAULT 0, "
+                + "test_charge DECIMAL(10,2) DEFAULT 0, "
+                + "total_amount DECIMAL(10,2) DEFAULT 0, "
+                + "payment_status VARCHAR(30) DEFAULT 'Unpaid', "
+                + "payment_date DATE, "
+                + "FOREIGN KEY (patient_id) REFERENCES patient(patient_id))"
+            );
+
+            ensureColumnExists(conn, "doctor", "available_time", "VARCHAR(100)");
+            ensureColumnExists(conn, "bed", "main_category", "VARCHAR(30)");
+            ensureColumnExists(conn, "bed", "sub_category", "VARCHAR(60)");
+            ensureColumnExists(conn, "bed", "patient_identifier", "VARCHAR(120) DEFAULT 'None'");
+            ensureColumnExists(conn, "bed", "admission_date", "VARCHAR(30) DEFAULT 'N/A'");
+            ensureColumnExists(conn, "bed", "assigned_staff", "VARCHAR(120) DEFAULT 'None'");
+            ensureColumnExists(conn, "bed", "has_ventilator", "BOOLEAN DEFAULT FALSE");
+            ensureColumnExists(conn, "bed", "has_monitor", "BOOLEAN DEFAULT FALSE");
+            ensureColumnExists(conn, "bed", "has_oxygen", "BOOLEAN DEFAULT FALSE");
+            ensureColumnExists(conn, "staff_member", "shift", "VARCHAR(50)");
+            ensureColumnExists(conn, "staff_member", "status", "VARCHAR(30) DEFAULT 'On-Duty'");
+
+            seedDefaultBedsIfEmpty(conn);
+            seedDefaultStaffIfEmpty(conn);
+        }
+    }
+
+    private void ensureColumnExists(Connection conn, String tableName, String columnName, String definition) throws SQLException {
+        DatabaseMetaData meta = conn.getMetaData();
+        try (ResultSet rs = meta.getColumns(DB_NAME, null, tableName, columnName)) {
+            if (!rs.next()) {
+                try (Statement st = conn.createStatement()) {
+                    st.executeUpdate("ALTER TABLE " + tableName + " ADD COLUMN " + columnName + " " + definition);
+                }
+            }
+        }
+    }
+
+    private void seedDefaultBedsIfEmpty(Connection conn) throws SQLException {
+        if (countByQuery(conn, "SELECT COUNT(*) FROM bed") > 0) return;
+
+        Object[][] defaults = {
+            {"C-101", "Cabin", "VIP Single", "Occupied", "P-101 (Karim Ullah)", "2026-07-24", "Dr. Rahman / Nurse Sarah", true, true, true},
+            {"C-102", "Cabin", "Deluxe AC", "Available", "None", "N/A", "None", false, true, true},
+            {"C-103", "Cabin", "Double AC", "Available", "None", "N/A", "None", false, false, true},
+            {"C-104", "Cabin", "Non-AC Cabin", "Available", "None", "N/A", "None", false, false, false},
+            {"C-105", "Cabin", "VIP Single", "Available", "None", "N/A", "None", true, true, true},
+            {"C-106", "Cabin", "Deluxe AC", "Available", "None", "N/A", "None", false, true, true},
+            {"C-107", "Cabin", "Double AC", "Available", "None", "N/A", "None", false, false, true},
+            {"C-108", "Cabin", "Non-AC Cabin", "Available", "None", "N/A", "None", false, false, false},
+            {"W-201", "Ward", "Male Ward", "Available", "None", "N/A", "None", false, true, true},
+            {"W-202", "Ward", "Female Ward", "Available", "None", "N/A", "None", false, false, true},
+            {"W-203", "Ward", "Pediatric (Child) Ward", "Available", "None", "N/A", "None", false, true, true},
+            {"W-204", "Ward", "Isolation Ward", "Available", "None", "N/A", "None", true, true, true},
+            {"W-205", "Ward", "Male Ward", "Available", "None", "N/A", "None", false, true, true},
+            {"W-206", "Ward", "Female Ward", "Available", "None", "N/A", "None", false, false, true},
+            {"W-207", "Ward", "Pediatric (Child) Ward", "Available", "None", "N/A", "None", false, true, true},
+            {"W-208", "Ward", "Isolation Ward", "Available", "None", "N/A", "None", true, true, true}
+        };
+
+        String sql = "INSERT INTO bed (bed_number, room_number, main_category, sub_category, status, patient_identifier, admission_date, assigned_staff, has_ventilator, has_monitor, has_oxygen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (Object[] row : defaults) {
+                ps.setString(1, (String) row[0]);
+                ps.setString(2, (String) row[0]);
+                ps.setString(3, (String) row[1]);
+                ps.setString(4, (String) row[2]);
+                ps.setString(5, (String) row[3]);
+                ps.setString(6, (String) row[4]);
+                ps.setString(7, (String) row[5]);
+                ps.setString(8, (String) row[6]);
+                ps.setBoolean(9, (Boolean) row[7]);
+                ps.setBoolean(10, (Boolean) row[8]);
+                ps.setBoolean(11, (Boolean) row[9]);
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+    }
+
+    private void seedDefaultStaffIfEmpty(Connection conn) throws SQLException {
+        if (countByQuery(conn, "SELECT COUNT(*) FROM staff_member") > 0) return;
+
+        String[][] defaults = {
+            {"Dr. Rahman", "Senior Specialist", "Morning (8AM-4PM)", "On-Duty"},
+            {"Nurse Sarah", "ICU Staff Nurse", "Morning (8AM-4PM)", "On-Duty"},
+            {"Kalam Hossain", "Ward Assistant", "Evening (4PM-12AM)", "On-Call"}
+        };
+
+        String sql = "INSERT INTO staff_member (name, position, shift, status) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (String[] row : defaults) {
+                ps.setString(1, row[0]);
+                ps.setString(2, row[1]);
+                ps.setString(3, row[2]);
+                ps.setString(4, row[3]);
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+    }
+
+    public int countByQuery(String sql) {
+        try (Connection conn = getConnection()) {
+            return countByQuery(conn, sql);
+        } catch (SQLException e) {
+            return 0;
+        }
+    }
+
+    private int countByQuery(Connection conn, String sql) throws SQLException {
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            return rs.next() ? rs.getInt(1) : 0;
+        }
+    }
+
+    public Integer findIdByName(Connection conn, String tableName, String idColumn, String name) throws SQLException {
+        String sql = "SELECT " + idColumn + " FROM " + tableName + " WHERE name = ? LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : null;
+            }
+        }
+    }
+
+    public static Time parseSqlTime(String timeStr) throws ParseException {
+        String trimmed = timeStr.trim();
+        String[] patterns = {"hh:mm a", "h:mm a", "HH:mm:ss", "HH:mm"};
+        for (String pattern : patterns) {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+                sdf.setLenient(false);
+                return new Time(sdf.parse(trimmed).getTime());
+            } catch (ParseException ignored) {
+            }
+        }
+        throw new ParseException("Invalid time format: " + timeStr, 0);
+    }
+
+    public static String formatSqlTime(Time time) {
+        if (time == null) return "";
+        return new SimpleDateFormat("hh:mm a").format(time);
+    }
+}
+
+class HospitalDashboardState {
+    private final DatabaseManager db;
+
+    public HospitalDashboardState(DatabaseManager db) {
+        this.db = db;
     }
 
     public int getTotalCabins() {
-        return (int) bedList.stream().filter(b -> b.getMainCategory().equals("Cabin")).count();
+        return db.countByQuery("SELECT COUNT(*) FROM bed WHERE main_category = 'Cabin'");
     }
 
     public int getOccupiedCabins() {
-        return (int) bedList.stream().filter(b -> b.getMainCategory().equals("Cabin") && b.isOccupied()).count();
+        return db.countByQuery("SELECT COUNT(*) FROM bed WHERE main_category = 'Cabin' AND status = 'Occupied'");
     }
 
     public int getAvailableCabins() { return getTotalCabins() - getOccupiedCabins(); }
 
     public int getTotalBeds() {
-        return (int) bedList.stream().filter(b -> b.getMainCategory().equals("Ward")).count();
+        return db.countByQuery("SELECT COUNT(*) FROM bed WHERE main_category = 'Ward'");
     }
 
     public int getOccupiedBeds() {
-        return (int) bedList.stream().filter(b -> b.getMainCategory().equals("Ward") && b.isOccupied()).count();
+        return db.countByQuery("SELECT COUNT(*) FROM bed WHERE main_category = 'Ward' AND status = 'Occupied'");
     }
 
     public int getAvailableBeds() { return getTotalBeds() - getOccupiedBeds(); }
@@ -473,12 +791,8 @@ private static final Color BILL_CYAN_LIGHT =
 
 private static final Color BILL_BG =
         new Color(245, 249, 255);
-    private final ArrayList<Patient> patientList = new ArrayList<>();
-    private final ArrayList<Doctor> doctorList = new ArrayList<>();
-    private final ArrayList<Appointment> appointmentList = new ArrayList<>();
-    private final ArrayList<StaffMember> staffList = new ArrayList<>();
-
-    private final HospitalDashboardState dashboardState = new HospitalDashboardState();
+    private final DatabaseManager db = new DatabaseManager();
+    private final HospitalDashboardState dashboardState = new HospitalDashboardState(db);
 
     private final JComboBox<String> appPatientCombo = new JComboBox<>();
     private final JComboBox<String> appDoctorCombo = new JComboBox<>();
@@ -515,11 +829,18 @@ private static final Color BILL_BG =
         MixedGradientPanel mainContainer = new MixedGradientPanel(bgStart, bgMid, bgEnd);
         setContentPane(mainContainer);
 
-        staffList.add(new StaffMember("Dr. Rahman", "Senior Specialist", "Morning (8AM-4PM)", "On-Duty"));
-        staffList.add(new StaffMember("Nurse Sarah", "ICU Staff Nurse", "Morning (8AM-4PM)", "On-Duty"));
-        staffList.add(new StaffMember("Kalam Hossain", "Ward Assistant", "Evening (4PM-12AM)", "On-Call"));
-
-        updateKpiLabels();
+        try {
+            db.initializeDatabase();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Could not connect to MySQL database (hospital_management).\n"
+                + "Make sure MySQL is running on localhost:3306 with user 'root' and empty password.\n\n"
+                + "Details: " + ex.getMessage(),
+                "Database Connection Warning",
+                JOptionPane.WARNING_MESSAGE
+            );
+        }
 
         UIManager.put("TabbedPane.selected", COLOR_PRIMARY_BLUE);
         UIManager.put("TabbedPane.contentAreaColor", new Color(0, 0, 0, 0));
@@ -539,11 +860,131 @@ private static final Color BILL_BG =
         tabbedPane.addTab(" Billing Terminal ", createBillingPanel());
 
         mainContainer.add(tabbedPane, BorderLayout.CENTER);
+
+        loadPatientsFromDb();
+        loadDoctorsFromDb();
+        loadAppointmentsFromDb();
+        loadStaffFromDb();
+        refreshTrackerTable();
+        updateKpiLabels();
     }
 
     private void updateKpiLabels() {
         cabinStatusVal.setText("Booked: " + dashboardState.getOccupiedCabins() + " | Avail: " + dashboardState.getAvailableCabins());
         bedStatusVal.setText("Booked: " + dashboardState.getOccupiedBeds() + " | Avail: " + dashboardState.getAvailableBeds());
+    }
+
+    private void loadPatientsFromDb() {
+        if (patientTableModel == null) return;
+        patientTableModel.setRowCount(0);
+        appPatientCombo.removeAllItems();
+        billPatientCombo.removeAllItems();
+
+        String sql = "SELECT name, age, COALESCE(symptoms, '') AS symptoms FROM patient ORDER BY patient_id";
+        int count = 0;
+        try (Connection conn = db.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                String name = rs.getString("name");
+                int age = rs.getInt("age");
+                String disease = rs.getString("symptoms");
+                patientTableModel.addRow(new Object[]{name, age, disease});
+                appPatientCombo.addItem(name);
+                billPatientCombo.addItem(name);
+                count++;
+            }
+        } catch (SQLException ex) {
+            System.err.println("Failed to load patients: " + ex.getMessage());
+        }
+        totalPatientsVal.setText(String.valueOf(count));
+    }
+
+    private void loadDoctorsFromDb() {
+        if (doctorTableModel == null) return;
+        doctorTableModel.setRowCount(0);
+        appDoctorCombo.removeAllItems();
+
+        String sql = "SELECT name, COALESCE(specialization, '') AS specialization, "
+                   + "COALESCE(available_time, '10:00 AM - 04:00 PM') AS available_time "
+                   + "FROM doctor ORDER BY doctor_id";
+        int count = 0;
+        try (Connection conn = db.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                String name = rs.getString("name");
+                String spec = rs.getString("specialization");
+                String time = rs.getString("available_time");
+                doctorTableModel.addRow(new Object[]{name, spec, time});
+                appDoctorCombo.addItem(name);
+                count++;
+            }
+        } catch (SQLException ex) {
+            System.err.println("Failed to load doctors: " + ex.getMessage());
+        }
+        totalDoctorsVal.setText(String.valueOf(count));
+        if (appDoctorCombo.getItemCount() == 0) {
+            doctorScheduleDisplay.setText("Available: Select Doctor");
+        }
+    }
+
+    private void loadAppointmentsFromDb() {
+        if (appointmentTableModel == null) return;
+        appointmentTableModel.setRowCount(0);
+
+        String sql = "SELECT a.appointment_id, p.name AS patient_name, d.name AS doctor_name, "
+                   + "a.appointment_date, a.appointment_time, COALESCE(a.status, 'Waiting') AS status "
+                   + "FROM appointment a "
+                   + "JOIN patient p ON a.patient_id = p.patient_id "
+                   + "JOIN doctor d ON a.doctor_id = d.doctor_id "
+                   + "ORDER BY a.appointment_id";
+        try (Connection conn = db.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                int id = rs.getInt("appointment_id");
+                String pName = rs.getString("patient_name");
+                String dName = rs.getString("doctor_name");
+                Date appDate = rs.getDate("appointment_date");
+                Time appTime = rs.getTime("appointment_time");
+                String status = rs.getString("status");
+                appointmentTableModel.addRow(new Object[]{
+                    id,
+                    pName,
+                    dName,
+                    appDate != null ? appDate.toString() : "",
+                    DatabaseManager.formatSqlTime(appTime),
+                    status
+                });
+            }
+        } catch (SQLException ex) {
+            System.err.println("Failed to load appointments: " + ex.getMessage());
+        }
+    }
+
+    private void loadStaffFromDb() {
+        if (staffTableModel == null) return;
+        staffTableModel.setRowCount(0);
+
+        String sql = "SELECT name, COALESCE(position, '') AS position, "
+                   + "COALESCE(shift, 'Morning (8AM-4PM)') AS shift, "
+                   + "COALESCE(status, 'On-Duty') AS status "
+                   + "FROM staff_member ORDER BY staff_id";
+        try (Connection conn = db.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                staffTableModel.addRow(new Object[]{
+                    rs.getString("name"),
+                    rs.getString("position"),
+                    rs.getString("shift"),
+                    rs.getString("status")
+                });
+            }
+        } catch (SQLException ex) {
+            System.err.println("Failed to load staff: " + ex.getMessage());
+        }
     }
 
     private JButton createStyledButton(String text, Color bgColor, Color fgColor) {
@@ -946,14 +1387,16 @@ private static final Color BILL_BG =
                 String disease = pDisease.getText().trim();
 
                 if (!name.isEmpty()) {
-                    Patient p = new Patient(name, age, disease);
-                    patientList.add(p);
-                    appPatientCombo.addItem(p.getName());
-                    billPatientCombo.addItem(p.getName());
+                    String sql = "INSERT INTO patient (name, age, symptoms) VALUES (?, ?, ?)";
+                    try (Connection conn = db.getConnection();
+                         PreparedStatement ps = conn.prepareStatement(sql)) {
+                        ps.setString(1, name);
+                        ps.setInt(2, age);
+                        ps.setString(3, disease);
+                        ps.executeUpdate();
+                    }
 
-                    patientTableModel.addRow(new Object[]{p.getName(), p.getAge(), p.getDisease()});
-                    totalPatientsVal.setText(String.valueOf(patientList.size()));
-
+                    loadPatientsFromDb();
                     JOptionPane.showMessageDialog(this, "Patient Registered Successfully!");
                     pName.setText(""); pAge.setText(""); pDisease.setText("");
                 } else {
@@ -961,6 +1404,8 @@ private static final Color BILL_BG =
                 }
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(this, "Please enter a valid numerical age!");
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 
@@ -1032,16 +1477,20 @@ private static final Color BILL_BG =
             String time = dTime.getText().trim();
 
             if (!name.isEmpty() && !time.isEmpty()) {
-                Doctor d = new Doctor(name, spec, time);
-                doctorList.add(d);
-                appDoctorCombo.addItem(d.getName());
-                
-                doctorTableModel.addRow(new Object[]{name, spec, time});
+                String sql = "INSERT INTO doctor (name, specialization, available_time) VALUES (?, ?, ?)";
+                try (Connection conn = db.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, name);
+                    ps.setString(2, spec);
+                    ps.setString(3, time);
+                    ps.executeUpdate();
 
-                totalDoctorsVal.setText(String.valueOf(doctorList.size()));
-
-                JOptionPane.showMessageDialog(this, "Doctor Registered Successfully!");
-                dName.setText(""); dSpec.setText(""); dTime.setText("10:00 AM - 04:00 PM");
+                    loadDoctorsFromDb();
+                    JOptionPane.showMessageDialog(this, "Doctor Registered Successfully!");
+                    dName.setText(""); dSpec.setText(""); dTime.setText("10:00 AM - 04:00 PM");
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
             } else {
                 JOptionPane.showMessageDialog(this, "Please enter doctor name and available time!");
             }
@@ -1075,9 +1524,22 @@ private static final Color BILL_BG =
         form.add(new JLabel("")); form.add(bookBtn);
 
         appDoctorCombo.addActionListener(e -> {
-            int selIdx = appDoctorCombo.getSelectedIndex();
-            if (selIdx >= 0 && selIdx < doctorList.size()) {
-                doctorScheduleDisplay.setText(doctorList.get(selIdx).getAvailableTime());
+            String selectedDoctor = (String) appDoctorCombo.getSelectedItem();
+            if (selectedDoctor == null) {
+                doctorScheduleDisplay.setText("Available: Select Doctor");
+                return;
+            }
+            String sql = "SELECT COALESCE(available_time, '10:00 AM - 04:00 PM') AS available_time FROM doctor WHERE name = ? LIMIT 1";
+            try (Connection conn = db.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, selectedDoctor);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        doctorScheduleDisplay.setText(rs.getString("available_time"));
+                    }
+                }
+            } catch (SQLException ex) {
+                doctorScheduleDisplay.setText("Unavailable");
             }
         });
 
@@ -1085,7 +1547,7 @@ private static final Color BILL_BG =
         tablePanel.setBackground(COLOR_CARD_APPOINTMENTS);
         tablePanel.setBorder(createCustomTitledBorder("Live Patient Queue & Appointment Status", COLOR_ORANGE));
 
-        String[] cols = {"Patient Name", "Assigned Doctor", "Date", "Time", "Queue Status"};
+        String[] cols = {"ID", "Patient Name", "Assigned Doctor", "Date", "Time", "Queue Status"};
         appointmentTableModel = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
@@ -1102,7 +1564,7 @@ private static final Color BILL_BG =
         table.getTableHeader().setForeground(Color.WHITE);
         table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
 
-        table.getColumnModel().getColumn(4).setCellRenderer(new DefaultTableCellRenderer() {
+        table.getColumnModel().getColumn(5).setCellRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
                 JLabel l = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
@@ -1149,11 +1611,36 @@ private static final Color BILL_BG =
                 String dTime = timeField.getText().trim();
                 String initialStatus = "Waiting";
 
-                Appointment app = new Appointment(pName, dName, dDate, dTime, initialStatus);
-                appointmentList.add(app);
+                try (Connection conn = db.getConnection()) {
+                    Integer patientId = db.findIdByName(conn, "patient", "patient_id", pName);
+                    Integer doctorId = db.findIdByName(conn, "doctor", "doctor_id", dName);
+                    if (patientId == null || doctorId == null) {
+                        JOptionPane.showMessageDialog(this, "Selected patient or doctor was not found in database!");
+                        return;
+                    }
 
-                appointmentTableModel.addRow(new Object[]{pName, dName, dDate, dTime, initialStatus});
-                JOptionPane.showMessageDialog(this, "Appointment Booked!");
+                    java.sql.Date sqlDate = java.sql.Date.valueOf(dDate);
+                    Time sqlTime = DatabaseManager.parseSqlTime(dTime);
+
+                    String sql = "INSERT INTO appointment (patient_id, doctor_id, appointment_date, appointment_time, status) VALUES (?, ?, ?, ?, ?)";
+                    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                        ps.setInt(1, patientId);
+                        ps.setInt(2, doctorId);
+                        ps.setDate(3, sqlDate);
+                        ps.setTime(4, sqlTime);
+                        ps.setString(5, initialStatus);
+                        ps.executeUpdate();
+                    }
+
+                    loadAppointmentsFromDb();
+                    JOptionPane.showMessageDialog(this, "Appointment Booked!");
+                } catch (IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(this, "Please enter Date in YYYY-MM-DD format (e.g. 2026-07-26)!");
+                } catch (ParseException ex) {
+                    JOptionPane.showMessageDialog(this, "Please enter Time like '10:30 AM' or '14:30'!");
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
             } else {
                 JOptionPane.showMessageDialog(this, "Please select a registered Patient and Doctor!");
             }
@@ -1162,10 +1649,22 @@ private static final Color BILL_BG =
         updateStatusBtn.addActionListener(e -> {
             int selectedRow = table.getSelectedRow();
             if (selectedRow >= 0) {
+                int modelRow = table.convertRowIndexToModel(selectedRow);
+                int appointmentId = Integer.parseInt(appointmentTableModel.getValueAt(modelRow, 0).toString());
                 String newStatus = (String) statusSelector.getSelectedItem();
-                appointmentTableModel.setValueAt(newStatus, selectedRow, 4);
-                appointmentList.get(selectedRow).setStatus(newStatus);
-                JOptionPane.showMessageDialog(this, "Patient Status Updated: " + newStatus);
+
+                String sql = "UPDATE appointment SET status = ? WHERE appointment_id = ?";
+                try (Connection conn = db.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, newStatus);
+                    ps.setInt(2, appointmentId);
+                    ps.executeUpdate();
+
+                    loadAppointmentsFromDb();
+                    JOptionPane.showMessageDialog(this, "Patient Status Updated: " + newStatus);
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
             } else {
                 JOptionPane.showMessageDialog(this, "Please select an appointment row first!");
             }
@@ -1281,10 +1780,6 @@ private static final Color BILL_BG =
                         return false;
                     }
                 };
-
-            for (StaffMember sm : staffList) {
-
-        staffTableModel.addRow( new Object[]{ sm.getName(),sm.getRole(),sm.getShift(),sm.getStatus()});}
 
             JTable table =new JTable(staffTableModel );
             table.setBackground(new Color(248, 250, 252));
@@ -1452,26 +1947,29 @@ private static final Color BILL_BG =
         String status =(String)statusCombo.getSelectedItem();
 
         if (!name.isEmpty() &&!role.isEmpty()) {
+            String sql = "INSERT INTO staff_member (name, position, shift, status) VALUES (?, ?, ?, ?)";
+            try (Connection conn = db.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, name);
+                ps.setString(2, role);
+                ps.setString(3, shift);
+                ps.setString(4, status);
+                ps.executeUpdate();
 
-            StaffMember sm =new StaffMember(name,role,shift, status);
-
-            staffList.add(sm);
-
-            staffTableModel.addRow(
-                new Object[]{
-                    name,
-                    role,
-                    shift,
-                    status
-                }
-            );
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Staff Added to Duty Roster!"
-            );
-
-            staffNameField.setText("");
+                loadStaffFromDb();
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Staff Added to Duty Roster!"
+                );
+                staffNameField.setText("");
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Database Error: " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
 
         } else {
 
@@ -1487,28 +1985,37 @@ private static final Color BILL_BG =
             table.getSelectedRow();
 
         if (selRow >= 0) {
-
+            int modelRow = table.convertRowIndexToModel(selRow);
+            String staffName = staffTableModel.getValueAt(modelRow, 0).toString();
+            String staffRole = staffTableModel.getValueAt(modelRow, 1).toString();
             String newStatus =
                 (String)
                     newStatusCombo
                         .getSelectedItem();
 
-            staffTableModel.setValueAt(
-                newStatus,
-                selRow,
-                3
-            );
+            String sql = "UPDATE staff_member SET status = ? WHERE name = ? AND position = ?";
+            try (Connection conn = db.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, newStatus);
+                ps.setString(2, staffName);
+                ps.setString(3, staffRole);
+                ps.executeUpdate();
 
-            staffList
-                .get(selRow)
-                .setStatus(newStatus);
+                loadStaffFromDb();
+                table.repaint();
 
-            table.repaint();
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Staff Status Updated!"
-            );
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Staff Status Updated!"
+                );
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Database Error: " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
 
         } else {
 
@@ -1641,9 +2148,10 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
             }
 
             int modelRow = trackerTable.convertRowIndexToModel(selRow);
-            Bed bed = dashboardState.getBedList().get(modelRow);
+            String bedId = trackerTableModel.getValueAt(modelRow, 0).toString();
+            String currentStatus = trackerTableModel.getValueAt(modelRow, 3).toString();
 
-            if (bed.isOccupied()) {
+            if ("Occupied".equalsIgnoreCase(currentStatus)) {
                 JOptionPane.showMessageDialog(this, "This Bed/Cabin is already occupied!", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
@@ -1658,13 +2166,24 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
                 "Assigned Doctor / Nurse:", staffField
             };
 
-            int option = JOptionPane.showConfirmDialog(this, inputFields, "Admit Patient to " + bed.getId(), JOptionPane.OK_CANCEL_OPTION);
+            int option = JOptionPane.showConfirmDialog(this, inputFields, "Admit Patient to " + bedId, JOptionPane.OK_CANCEL_OPTION);
             if (option == JOptionPane.OK_OPTION && !pIdNameField.getText().trim().isEmpty()) {
-                bed.assignPatient(pIdNameField.getText().trim(), dateField.getText().trim(), staffField.getText().trim());
-                refreshTrackerTable();
-                updateKpiLabels();
-                chartPanel.repaint();
-                JOptionPane.showMessageDialog(this, "Patient Admitted & Assigned to " + bed.getId() + " Successfully!");
+                String sql = "UPDATE bed SET status = 'Occupied', patient_identifier = ?, admission_date = ?, assigned_staff = ? WHERE bed_number = ?";
+                try (Connection conn = db.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, pIdNameField.getText().trim());
+                    ps.setString(2, dateField.getText().trim());
+                    ps.setString(3, staffField.getText().trim());
+                    ps.setString(4, bedId);
+                    ps.executeUpdate();
+
+                    refreshTrackerTable();
+                    updateKpiLabels();
+                    chartPanel.repaint();
+                    JOptionPane.showMessageDialog(this, "Patient Admitted & Assigned to " + bedId + " Successfully!");
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
             }
         });
 
@@ -1676,20 +2195,30 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
             }
 
             int modelRow = trackerTable.convertRowIndexToModel(selRow);
-            Bed bed = dashboardState.getBedList().get(modelRow);
+            String bedId = trackerTableModel.getValueAt(modelRow, 0).toString();
+            String currentStatus = trackerTableModel.getValueAt(modelRow, 3).toString();
+            String patientIdName = trackerTableModel.getValueAt(modelRow, 4).toString();
 
-            if (!bed.isOccupied()) {
+            if (!"Occupied".equalsIgnoreCase(currentStatus)) {
                 JOptionPane.showMessageDialog(this, "This Bed/Cabin is already vacant!", "Warning", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
-            int confirm = JOptionPane.showConfirmDialog(this, "Discharge patient " + bed.getPatientIdName() + " from " + bed.getId() + "?", "Confirm Discharge", JOptionPane.YES_NO_OPTION);
+            int confirm = JOptionPane.showConfirmDialog(this, "Discharge patient " + patientIdName + " from " + bedId + "?", "Confirm Discharge", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
-                bed.releasePatient();
-                refreshTrackerTable();
-                updateKpiLabels();
-                chartPanel.repaint();
-                JOptionPane.showMessageDialog(this, "Patient Discharged. Bed is now Available.");
+                String sql = "UPDATE bed SET status = 'Available', patient_identifier = 'None', admission_date = 'N/A', assigned_staff = 'None' WHERE bed_number = ?";
+                try (Connection conn = db.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, bedId);
+                    ps.executeUpdate();
+
+                    refreshTrackerTable();
+                    updateKpiLabels();
+                    chartPanel.repaint();
+                    JOptionPane.showMessageDialog(this, "Patient Discharged. Bed is now Available.");
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
             }
         });
 
@@ -1713,19 +2242,27 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
 
             int option = JOptionPane.showConfirmDialog(this, addFields, "Add New Room / Bed", JOptionPane.OK_CANCEL_OPTION);
             if (option == JOptionPane.OK_OPTION && !bedIdField.getText().trim().isEmpty()) {
-                Bed newBed = new Bed(
-                    bedIdField.getText().trim(),
-                    (String) mainCatCombo.getSelectedItem(),
-                    (String) subCatCombo.getSelectedItem(),
-                    ventCheck.isSelected(),
-                    monCheck.isSelected(),
-                    oxyCheck.isSelected()
-                );
-                dashboardState.getBedList().add(newBed);
-                refreshTrackerTable();
-                updateKpiLabels();
-                chartPanel.repaint();
-                JOptionPane.showMessageDialog(this, "New Room/Bed Added Successfully!");
+                String bedCode = bedIdField.getText().trim();
+                String sql = "INSERT INTO bed (bed_number, room_number, main_category, sub_category, status, patient_identifier, admission_date, assigned_staff, has_ventilator, has_monitor, has_oxygen) "
+                           + "VALUES (?, ?, ?, ?, 'Available', 'None', 'N/A', 'None', ?, ?, ?)";
+                try (Connection conn = db.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, bedCode);
+                    ps.setString(2, bedCode);
+                    ps.setString(3, (String) mainCatCombo.getSelectedItem());
+                    ps.setString(4, (String) subCatCombo.getSelectedItem());
+                    ps.setBoolean(5, ventCheck.isSelected());
+                    ps.setBoolean(6, monCheck.isSelected());
+                    ps.setBoolean(7, oxyCheck.isSelected());
+                    ps.executeUpdate();
+
+                    refreshTrackerTable();
+                    updateKpiLabels();
+                    chartPanel.repaint();
+                    JOptionPane.showMessageDialog(this, "New Room/Bed Added Successfully!");
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
             }
         });
 
@@ -1735,17 +2272,35 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
     private void refreshTrackerTable() {
         if (trackerTableModel == null) return;
         trackerTableModel.setRowCount(0);
-        for (Bed bed : dashboardState.getBedList()) {
-            trackerTableModel.addRow(new Object[]{
-                bed.getId(),
-                bed.getMainCategory(),
-                bed.getSubCategory(),
-                bed.isOccupied() ? "Occupied" : "Available",
-                bed.getPatientIdName(),
-                bed.getAdmissionDate(),
-                bed.getAssignedStaff(),
-                bed.getSupportSummary()
-            });
+        String sql = "SELECT bed_number, COALESCE(main_category, 'Ward') AS main_category, "
+                   + "COALESCE(sub_category, 'General') AS sub_category, "
+                   + "COALESCE(status, 'Available') AS status, "
+                   + "COALESCE(patient_identifier, 'None') AS patient_identifier, "
+                   + "COALESCE(admission_date, 'N/A') AS admission_date, "
+                   + "COALESCE(assigned_staff, 'None') AS assigned_staff, "
+                   + "has_ventilator, has_monitor, has_oxygen "
+                   + "FROM bed ORDER BY bed_id";
+        try (Connection conn = db.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                trackerTableModel.addRow(new Object[]{
+                    rs.getString("bed_number"),
+                    rs.getString("main_category"),
+                    rs.getString("sub_category"),
+                    rs.getString("status"),
+                    rs.getString("patient_identifier"),
+                    rs.getString("admission_date"),
+                    rs.getString("assigned_staff"),
+                    Bed.formatSupportSummary(
+                        rs.getBoolean("has_ventilator"),
+                        rs.getBoolean("has_monitor"),
+                        rs.getBoolean("has_oxygen")
+                    )
+                });
+            }
+        } catch (SQLException ex) {
+            System.err.println("Failed to load beds: " + ex.getMessage());
         }
     }
 
@@ -1760,13 +2315,7 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
             BorderFactory.createEmptyBorder(15, 15, 15, 15 )
             );
     
-            ImageIcon logoIcon = new ImageIcon(getClass().getResource("/images/hospitalpng.png"));
-
-            Image logoImage =logoIcon.getImage().getScaledInstance(150, 80,Image.SCALE_SMOOTH );
-
-            JLabel logoLabel = new JLabel(new ImageIcon(logoImage)  );
-
-            logoLabel.setHorizontalAlignment(SwingConstants.CENTER );
+            JLabel logoLabel = createLogoLabel();
 
             JLabel billingTitle = new JLabel("Billing Terminal & Advanced Invoice Generator");
 
@@ -2384,6 +2933,16 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
                     output
             );
 
+            saveBillToDb(
+                String.valueOf(billPatientCombo.getSelectedItem()),
+                selectedIndex == 0 ? Double.parseDouble(docFee.getText().trim()) : 0.0,
+                (cDays * 4500.0) + (wDays * 1200.0),
+                selectedIndex == 0 ? Double.parseDouble(medFee.getText().trim()) : 0.0,
+                selectedIndex == 0 ? Double.parseDouble(labFee.getText().trim()) : 0.0,
+                grandTotal,
+                balance >= 0 ? "Paid" : "Unpaid"
+            );
+
         }
 
         catch (Exception ex) {
@@ -2396,6 +2955,80 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
     });
     return mainPanel;
 }
+
+    private JLabel createLogoLabel() {
+        ImageIcon logoIcon = null;
+        String[] resourcePaths = {"/images/hospitalpng.png", "/hospitalpng.png", "hospitalpng.png"};
+        for (String resPath : resourcePaths) {
+            URL url = getClass().getResource(resPath);
+            if (url != null) {
+                logoIcon = new ImageIcon(url);
+                break;
+            }
+        }
+        if (logoIcon == null) {
+            String[] filePaths = {
+                "Main/Maria/hospitalpng.png",
+                "hospitalpng.png",
+                "images/hospitalpng.png"
+            };
+            for (String filePath : filePaths) {
+                File f = new File(filePath);
+                if (f.exists() && f.isFile()) {
+                    logoIcon = new ImageIcon(f.getAbsolutePath());
+                    break;
+                }
+            }
+        }
+
+        JLabel logoLabel;
+        if (logoIcon != null && logoIcon.getIconWidth() > 0) {
+            Image logoImage = logoIcon.getImage().getScaledInstance(150, 80, Image.SCALE_SMOOTH);
+            logoLabel = new JLabel(new ImageIcon(logoImage));
+        } else {
+            logoLabel = new JLabel("CarePulse");
+            logoLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+            logoLabel.setForeground(COLOR_PRIMARY_BLUE);
+        }
+        logoLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        return logoLabel;
+    }
+
+    private void saveBillToDb(
+        String patientName,
+        double consultationCharge,
+        double roomCharge,
+        double medicineCharge,
+        double testCharge,
+        double totalAmount,
+        String paymentStatus
+    ) {
+        try (Connection conn = db.getConnection()) {
+            Integer patientId = db.findIdByName(conn, "patient", "patient_id", patientName);
+            if (patientId == null) return;
+
+            String sql = "INSERT INTO bill (patient_id, consultation_charge, room_charge, medicine_charge, test_charge, total_amount, payment_status, payment_date) "
+                       + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, patientId);
+                ps.setDouble(2, consultationCharge);
+                ps.setDouble(3, roomCharge);
+                ps.setDouble(4, medicineCharge);
+                ps.setDouble(5, testCharge);
+                ps.setDouble(6, totalAmount);
+                ps.setString(7, paymentStatus);
+                ps.setDate(8, new java.sql.Date(System.currentTimeMillis()));
+                ps.executeUpdate();
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Invoice generated, but could not save to database: " + ex.getMessage(),
+                "Database Warning",
+                JOptionPane.WARNING_MESSAGE
+            );
+        }
+    }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new Swing().setVisible(true));
