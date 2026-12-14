@@ -3,6 +3,14 @@ CREATE DATABASE IF NOT EXISTS hospital_management;
 
 USE hospital_management;
 
+CREATE TABLE IF NOT EXISTS app_user (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_salt VARCHAR(64) NOT NULL,
+    password_hash VARCHAR(128) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS patient (
     patient_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
@@ -76,5 +84,12 @@ CREATE TABLE IF NOT EXISTS bill (
     REFERENCES patient(patient_id)
 );
 
-
 SELECT * FROM patient;
+
+UPDATE patient SET name ='amran uddin' WHERE patient_id =1;
+
+INSERT INTO Patient ( name, age, gender, phone, address,blood_group,symptoms)
+VALUES ( 'Rahim', 25, 'Male', '01712345678', 'Dhaka', 'A+', 'Fever and cough');
+
+DELETE FROM Patient
+WHERE name = 'Rahim';

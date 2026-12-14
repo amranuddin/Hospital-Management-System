@@ -1,6 +1,8 @@
 {
+  "java.project.sourcePaths": ["Main/Maria"],
   "java.project.referencedLibraries": [
     "lib/**/*.jar",
     "Hospital-Management-System/lib/**/*.jar"
-  ]
+  ],
+  "java.debug.settings.onBuildFailureProceed": false
 }

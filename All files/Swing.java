@@ -5,6 +5,12 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Random;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -12,6 +18,9 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 
 public class Swing extends JFrame {
+
+    private static final String LOGIN_USERNAME = "admin";
+    private static final String LOGIN_PASSWORD = "admin1234";
 
     private static final Color COLOR_PURE_WHITE = new Color(255, 255, 255);
     private static final Color COLOR_CARD_WHITE = new Color(255, 255, 255);
@@ -1544,6 +1553,193 @@ public class Swing extends JFrame {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new Swing().setVisible(true));
+        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
+    }
+
+    private static final class LoginFrame extends JFrame {
+        private final JTextField usernameField = new JTextField(20);
+        private final JPasswordField passwordField = new JPasswordField(20);
+
+        LoginFrame() {
+            setTitle("CarePulse - Login");
+            setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            setSize(440, 400);
+            setResizable(false);
+            setLocationRelativeTo(null);
+
+            JPanel background = new JPanel(new GridBagLayout());
+            background.setBackground(new Color(239, 246, 255));
+            JPanel card = new JPanel(new GridBagLayout());
+            card.setBackground(Color.WHITE);
+            card.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(new Color(203, 213, 225)),
+                    BorderFactory.createEmptyBorder(28, 32, 28, 32)));
+
+            GridBagConstraints gbc = new GridBagConstraints();
+            gbc.gridx = 0;
+            gbc.gridwidth = 2;
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+            gbc.insets = new Insets(7, 0, 7, 0);
+
+            JLabel title = new JLabel("CarePulse Hospital", SwingConstants.CENTER);
+            title.setFont(new Font("Segoe UI", Font.BOLD, 24));
+            title.setForeground(COLOR_PRIMARY_BLUE);
+            gbc.gridy = 0;
+            card.add(title, gbc);
+
+            JLabel subtitle = new JLabel("Sign in to continue", SwingConstants.CENTER);
+            subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            subtitle.setForeground(COLOR_SLATE);
+            gbc.gridy = 1;
+            gbc.insets = new Insets(0, 0, 18, 0);
+            card.add(subtitle, gbc);
+
+            gbc.gridwidth = 1;
+            gbc.insets = new Insets(7, 0, 7, 10);
+            gbc.gridx = 0;
+            gbc.gridy = 2;
+            card.add(new JLabel("Username"), gbc);
+            gbc.gridx = 1;
+            gbc.insets = new Insets(7, 0, 7, 0);
+            card.add(usernameField, gbc);
+
+            gbc.gridx = 0;
+            gbc.gridy = 3;
+            gbc.insets = new Insets(7, 0, 7, 10);
+            card.add(new JLabel("Password"), gbc);
+            gbc.gridx = 1;
+            gbc.insets = new Insets(7, 0, 7, 0);
+            card.add(passwordField, gbc);
+
+            usernameField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            passwordField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            usernameField.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(COLOR_BORDER), BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+            passwordField.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(COLOR_BORDER), BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+
+            JButton loginButton = new JButton("Login");
+            loginButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+            loginButton.setBackground(COLOR_PRIMARY_BLUE);
+            loginButton.setForeground(Color.WHITE);
+            loginButton.setFocusPainted(false);
+            loginButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            gbc.gridx = 0;
+            gbc.gridy = 4;
+            gbc.gridwidth = 2;
+            gbc.insets = new Insets(18, 0, 0, 0);
+            card.add(loginButton, gbc);
+
+            JButton signupButton = new JButton("Create an account / Sign up");
+            signupButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            signupButton.setForeground(COLOR_PRIMARY_BLUE);
+            signupButton.setBorderPainted(false);
+            signupButton.setContentAreaFilled(false);
+            gbc.gridy = 5;
+            gbc.insets = new Insets(4, 0, 0, 0);
+            card.add(signupButton, gbc);
+
+            loginButton.addActionListener(e -> authenticate());
+            signupButton.addActionListener(e -> signup());
+            passwordField.addActionListener(e -> authenticate());
+            usernameField.addActionListener(e -> passwordField.requestFocusInWindow());
+
+            background.add(card);
+            setContentPane(background);
+            getRootPane().setDefaultButton(loginButton);
+        }
+
+        private void authenticate() {
+            String username = usernameField.getText().trim();
+            char[] enteredPassword = passwordField.getPassword();
+            boolean valid = false;
+            try {
+                if (LOGIN_USERNAME.equals(username) && LOGIN_PASSWORD.equals(new String(enteredPassword))) {
+                    valid = true; // Keep the original demo administrator login available.
+                } else {
+                    try (Connection connection = database.DBConnection.getConnection();
+                         PreparedStatement statement = connection.prepareStatement(
+                                 "SELECT password_salt, password_hash FROM app_user WHERE username = ?")) {
+                        statement.setString(1, username);
+                        try (ResultSet result = statement.executeQuery()) {
+                            if (result.next()) {
+                                byte[] salt = Base64.getDecoder().decode(result.getString("password_salt"));
+                                String storedHash = result.getString("password_hash");
+                                valid = storedHash.equals(hashPassword(enteredPassword, salt));
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Could not check account. Make sure MySQL is running and run database/database.sql.",
+                        "Database error", JOptionPane.ERROR_MESSAGE);
+            }
+            java.util.Arrays.fill(enteredPassword, '\0');
+
+            if (valid) {
+                dispose();
+                new Swing().setVisible(true);
+            } else {
+                passwordField.setText("");
+                JOptionPane.showMessageDialog(this,
+                        "Incorrect username or password.", "Login failed", JOptionPane.ERROR_MESSAGE);
+                passwordField.requestFocusInWindow();
+            }
+        }
+
+        private void signup() {
+            JTextField newUsername = new JTextField(18);
+            JPasswordField newPassword = new JPasswordField(18);
+            JPasswordField confirmPassword = new JPasswordField(18);
+            JPanel form = new JPanel(new java.awt.GridLayout(0, 1, 4, 4));
+            form.add(new JLabel("Choose a username")); form.add(newUsername);
+            form.add(new JLabel("Choose a password (at least 6 characters)")); form.add(newPassword);
+            form.add(new JLabel("Confirm password")); form.add(confirmPassword);
+            if (JOptionPane.showConfirmDialog(this, form, "Create account", JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+
+            String username = newUsername.getText().trim();
+            char[] password = newPassword.getPassword();
+            char[] confirmation = confirmPassword.getPassword();
+            if (username.isEmpty() || username.length() > 50 || password.length < 6) {
+                JOptionPane.showMessageDialog(this, "Enter a username (up to 50 characters) and a password of at least 6 characters.");
+                return;
+            }
+            if (!java.util.Arrays.equals(password, confirmation)) {
+                JOptionPane.showMessageDialog(this, "Passwords do not match.");
+                return;
+            }
+            byte[] salt = new byte[16];
+            new SecureRandom().nextBytes(salt);
+            try (Connection connection = database.DBConnection.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(
+                         "INSERT INTO app_user (username, password_salt, password_hash) VALUES (?, ?, ?)")) {
+                statement.setString(1, username);
+                statement.setString(2, Base64.getEncoder().encodeToString(salt));
+                statement.setString(3, hashPassword(password, salt));
+                statement.executeUpdate();
+                usernameField.setText(username);
+                passwordField.setText("");
+                JOptionPane.showMessageDialog(this, "Account created. Please log in with your new username and password.");
+            } catch (java.sql.SQLIntegrityConstraintViolationException ex) {
+                JOptionPane.showMessageDialog(this, "That username is already in use.", "Sign up failed", JOptionPane.ERROR_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Could not create account. Make sure MySQL is running and run database/database.sql.",
+                        "Database error", JOptionPane.ERROR_MESSAGE);
+            } finally {
+                java.util.Arrays.fill(password, '\0');
+                java.util.Arrays.fill(confirmation, '\0');
+            }
+        }
+
+        private static String hashPassword(char[] password, byte[] salt) throws Exception {
+            java.security.spec.PBEKeySpec spec = new java.security.spec.PBEKeySpec(password, salt, 120000, 256);
+            try {
+                return Base64.getEncoder().encodeToString(
+                        javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded());
+            } finally {
+                spec.clearPassword();
+            }
+        }
     }
 }

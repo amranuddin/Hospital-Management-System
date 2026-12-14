@@ -1,10 +1,10 @@
-package com.mycompany.swing;
-
 import java.awt.*;
 import java.io.File;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.sql.*;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -428,6 +428,13 @@ class DatabaseManager {
                 + "payment_date DATE, "
                 + "FOREIGN KEY (patient_id) REFERENCES patient(patient_id))"
             );
+            st.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS app_user ("
+                + "user_id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "username VARCHAR(50) NOT NULL UNIQUE, "
+                + "password_hash CHAR(64) NOT NULL, "
+                + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+            );
 
             ensureColumnExists(conn, "doctor", "available_time", "VARCHAR(100)");
             ensureColumnExists(conn, "bed", "main_category", "VARCHAR(30)");
@@ -739,6 +746,9 @@ class KpiCardPanel extends JPanel {
 
 public class Swing extends JFrame {
 
+    private static final String LOGIN_USERNAME = "admin";
+    private static final String LOGIN_PASSWORD = "admin1234";
+
     private static final Color COLOR_PURE_WHITE = new Color(255, 255, 255);
     private static final Color COLOR_CARD_WHITE = new Color(255, 255, 255);
     private static final Color COLOR_BG_OVERVIEW = new Color(0xF0, 0xF7, 0xFF);     
@@ -880,7 +890,7 @@ private static final Color BILL_BG =
         appPatientCombo.removeAllItems();
         billPatientCombo.removeAllItems();
 
-        String sql = "SELECT name, age, COALESCE(symptoms, '') AS symptoms FROM patient ORDER BY patient_id";
+        String sql = "SELECT patient_id, name, age, COALESCE(symptoms, '') AS symptoms FROM patient ORDER BY patient_id";
         int count = 0;
         try (Connection conn = db.getConnection();
              Statement st = conn.createStatement();
@@ -889,7 +899,7 @@ private static final Color BILL_BG =
                 String name = rs.getString("name");
                 int age = rs.getInt("age");
                 String disease = rs.getString("symptoms");
-                patientTableModel.addRow(new Object[]{name, age, disease});
+                patientTableModel.addRow(new Object[]{rs.getInt("patient_id"), name, age, disease});
                 appPatientCombo.addItem(name);
                 billPatientCombo.addItem(name);
                 count++;
@@ -905,7 +915,7 @@ private static final Color BILL_BG =
         doctorTableModel.setRowCount(0);
         appDoctorCombo.removeAllItems();
 
-        String sql = "SELECT name, COALESCE(specialization, '') AS specialization, "
+        String sql = "SELECT doctor_id, name, COALESCE(specialization, '') AS specialization, "
                    + "COALESCE(available_time, '10:00 AM - 04:00 PM') AS available_time "
                    + "FROM doctor ORDER BY doctor_id";
         int count = 0;
@@ -916,7 +926,7 @@ private static final Color BILL_BG =
                 String name = rs.getString("name");
                 String spec = rs.getString("specialization");
                 String time = rs.getString("available_time");
-                doctorTableModel.addRow(new Object[]{name, spec, time});
+                doctorTableModel.addRow(new Object[]{rs.getInt("doctor_id"), name, spec, time});
                 appDoctorCombo.addItem(name);
                 count++;
             }
@@ -1335,13 +1345,14 @@ private static final Color BILL_BG =
         searchPanel.add(searchLabel);
         searchPanel.add(searchField);
 
-        String[] cols = {"Name", "Age", "Disease / Diagnosis"};
+        String[] cols = {"ID", "Name", "Age", "Disease / Diagnosis"};
         patientTableModel = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };
 
         JTable table = new JTable(patientTableModel);
+        table.removeColumn(table.getColumnModel().getColumn(0));
         table.setBackground(COLOR_CARD_WHITE);
         table.setForeground(COLOR_TEXT_DARK);
         table.setGridColor(COLOR_BORDER);
@@ -1376,6 +1387,46 @@ private static final Color BILL_BG =
 
         dirCard.add(searchPanel, BorderLayout.NORTH);
         dirCard.add(pane, BorderLayout.CENTER);
+
+        JPanel patientActions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        patientActions.setOpaque(false);
+        JButton editPatient = createStyledButton("Update Selected", COLOR_CYAN, Color.WHITE);
+        JButton deletePatient = createStyledButton("Delete Selected", COLOR_RED, Color.WHITE);
+        patientActions.add(editPatient);
+        patientActions.add(deletePatient);
+        dirCard.add(patientActions, BorderLayout.SOUTH);
+
+        editPatient.addActionListener(e -> {
+            int viewRow = table.getSelectedRow();
+            if (viewRow < 0) { JOptionPane.showMessageDialog(this, "Select a patient first."); return; }
+            int row = table.convertRowIndexToModel(viewRow);
+            int id = (int) patientTableModel.getValueAt(row, 0);
+            JTextField nameField = new JTextField(String.valueOf(patientTableModel.getValueAt(row, 1)));
+            JTextField ageField = new JTextField(String.valueOf(patientTableModel.getValueAt(row, 2)));
+            JTextField symptomsField = new JTextField(String.valueOf(patientTableModel.getValueAt(row, 3)));
+            Object[] fields = {"Name", nameField, "Age", ageField, "Disease / Diagnosis", symptomsField};
+            if (JOptionPane.showConfirmDialog(this, fields, "Update Patient", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+            try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement("UPDATE patient SET name=?, age=?, symptoms=? WHERE patient_id=?")) {
+                ps.setString(1, nameField.getText().trim()); ps.setInt(2, Integer.parseInt(ageField.getText().trim()));
+                ps.setString(3, symptomsField.getText().trim()); ps.setInt(4, id); ps.executeUpdate();
+                loadPatientsFromDb();
+            } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Could not update patient: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
+        });
+        deletePatient.addActionListener(e -> {
+            int viewRow = table.getSelectedRow();
+            if (viewRow < 0) { JOptionPane.showMessageDialog(this, "Select a patient first."); return; }
+            int row = table.convertRowIndexToModel(viewRow);
+            int id = (int) patientTableModel.getValueAt(row, 0);
+            if (JOptionPane.showConfirmDialog(this, "Delete this patient and their appointments/bills?", "Confirm Delete", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+            try (Connection conn = db.getConnection()) {
+                conn.setAutoCommit(false);
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM appointment WHERE patient_id=?")) { ps.setInt(1, id); ps.executeUpdate(); }
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM bill WHERE patient_id=?")) { ps.setInt(1, id); ps.executeUpdate(); }
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM patient WHERE patient_id=?")) { ps.setInt(1, id); ps.executeUpdate(); }
+                conn.commit();
+                loadPatientsFromDb(); loadAppointmentsFromDb(); updateKpiLabels();
+            } catch (SQLException ex) { JOptionPane.showMessageDialog(this, "Could not delete patient: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
+        });
 
         panel.add(regFormCard, BorderLayout.WEST);
         panel.add(dirCard, BorderLayout.CENTER);
@@ -1445,13 +1496,14 @@ private static final Color BILL_BG =
         dirCard.setBackground(COLOR_CARD_DOCTOR_REG);
         dirCard.setBorder(createCustomTitledBorder("Doctor Directory & Records", COLOR_VIOLET));
 
-        String[] cols = {"Doctor Name", "Specialty", "Available Time"};
+        String[] cols = {"ID", "Doctor Name", "Specialty", "Available Time"};
         doctorTableModel = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };
 
         JTable table = new JTable(doctorTableModel);
+        table.removeColumn(table.getColumnModel().getColumn(0));
         table.setBackground(COLOR_CARD_WHITE);
         table.setForeground(COLOR_TEXT_DARK);
         table.setGridColor(COLOR_BORDER);
@@ -1467,6 +1519,39 @@ private static final Color BILL_BG =
         pane.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1));
 
         dirCard.add(pane, BorderLayout.CENTER);
+
+        JPanel doctorActions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        doctorActions.setOpaque(false);
+        JButton editDoctor = createStyledButton("Update Selected", COLOR_VIOLET, Color.WHITE);
+        JButton deleteDoctor = createStyledButton("Delete Selected", COLOR_RED, Color.WHITE);
+        doctorActions.add(editDoctor); doctorActions.add(deleteDoctor);
+        dirCard.add(doctorActions, BorderLayout.SOUTH);
+        editDoctor.addActionListener(e -> {
+            int viewRow = table.getSelectedRow();
+            if (viewRow < 0) { JOptionPane.showMessageDialog(this, "Select a doctor first."); return; }
+            int row = table.convertRowIndexToModel(viewRow); int id = (int) doctorTableModel.getValueAt(row, 0);
+            JTextField nameField = new JTextField(String.valueOf(doctorTableModel.getValueAt(row, 1)));
+            JTextField specialtyField = new JTextField(String.valueOf(doctorTableModel.getValueAt(row, 2)));
+            JTextField hoursField = new JTextField(String.valueOf(doctorTableModel.getValueAt(row, 3)));
+            Object[] fields = {"Name", nameField, "Specialty", specialtyField, "Available time", hoursField};
+            if (JOptionPane.showConfirmDialog(this, fields, "Update Doctor", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+            try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement("UPDATE doctor SET name=?, specialization=?, available_time=? WHERE doctor_id=?")) {
+                ps.setString(1, nameField.getText().trim()); ps.setString(2, specialtyField.getText().trim()); ps.setString(3, hoursField.getText().trim()); ps.setInt(4, id); ps.executeUpdate();
+                loadDoctorsFromDb();
+            } catch (SQLException ex) { JOptionPane.showMessageDialog(this, "Could not update doctor: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
+        });
+        deleteDoctor.addActionListener(e -> {
+            int viewRow = table.getSelectedRow();
+            if (viewRow < 0) { JOptionPane.showMessageDialog(this, "Select a doctor first."); return; }
+            int row = table.convertRowIndexToModel(viewRow); int id = (int) doctorTableModel.getValueAt(row, 0);
+            if (JOptionPane.showConfirmDialog(this, "Delete this doctor and their appointments?", "Confirm Delete", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+            try (Connection conn = db.getConnection()) {
+                conn.setAutoCommit(false);
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM appointment WHERE doctor_id=?")) { ps.setInt(1, id); ps.executeUpdate(); }
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM doctor WHERE doctor_id=?")) { ps.setInt(1, id); ps.executeUpdate(); }
+                conn.commit(); loadDoctorsFromDb(); loadAppointmentsFromDb();
+            } catch (SQLException ex) { JOptionPane.showMessageDialog(this, "Could not delete doctor: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
+        });
 
         panel.add(formCard, BorderLayout.WEST);
         panel.add(dirCard, BorderLayout.CENTER);
@@ -2639,6 +2724,23 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
     invoiceCard.add(scrollPane,BorderLayout.CENTER
     );
 
+    JButton printReceiptBtn = createStyledButton("Print Receipt", BILL_GREEN, Color.WHITE);
+    JPanel printPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    printPanel.setBackground(Color.WHITE);
+    printPanel.add(printReceiptBtn);
+    invoiceCard.add(printPanel, BorderLayout.SOUTH);
+    printReceiptBtn.addActionListener(e -> {
+        if (receipt.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Generate a receipt before printing.");
+            return;
+        }
+        try {
+            if (receipt.print()) JOptionPane.showMessageDialog(this, "Receipt sent to printer.");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Could not print receipt: " + ex.getMessage(), "Print Error", JOptionPane.ERROR_MESSAGE);
+        }
+    });
+
 
     invoiceContainer.add(
             invoiceCard
@@ -3031,6 +3133,153 @@ trackerTable.getTableHeader().setForeground(Color.WHITE);
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new Swing().setVisible(true));
+        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
+    }
+
+    private static final class LoginFrame extends JFrame {
+        private final JTextField usernameField = new JTextField(18);
+        private final JPasswordField passwordField = new JPasswordField(18);
+        private final DatabaseManager db = new DatabaseManager();
+
+        LoginFrame() {
+            setTitle("CarePulse - Sign In / Login");
+            setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            setSize(440, 340);
+            setResizable(false);
+            setLocationRelativeTo(null);
+
+            JPanel background = new JPanel(new GridBagLayout());
+            background.setBackground(new Color(239, 246, 255));
+            JPanel card = new JPanel(new GridBagLayout());
+            card.setBackground(Color.WHITE);
+            card.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(COLOR_BORDER),
+                    BorderFactory.createEmptyBorder(24, 30, 24, 30)));
+
+            GridBagConstraints gbc = new GridBagConstraints();
+            gbc.insets = new Insets(8, 8, 8, 8);
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+
+            JLabel title = new JLabel("CarePulse Hospital", SwingConstants.CENTER);
+            title.setFont(new Font("Segoe UI", Font.BOLD, 23));
+            title.setForeground(COLOR_PRIMARY_BLUE);
+            gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+            card.add(title, gbc);
+
+            gbc.gridwidth = 1;
+            gbc.gridx = 0; gbc.gridy = 1;
+            card.add(new JLabel("Username"), gbc);
+            gbc.gridx = 1;
+            card.add(usernameField, gbc);
+
+            gbc.gridx = 0; gbc.gridy = 2;
+            card.add(new JLabel("Password"), gbc);
+            gbc.gridx = 1;
+            card.add(passwordField, gbc);
+
+            JButton loginButton = new JButton("Login");
+            loginButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+            loginButton.setBackground(COLOR_PRIMARY_BLUE);
+            loginButton.setForeground(Color.WHITE);
+            loginButton.setFocusPainted(false);
+            gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2;
+            card.add(loginButton, gbc);
+
+            JButton signInButton = new JButton("Sign In");
+            signInButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+            signInButton.setBackground(new Color(22, 163, 74));
+            signInButton.setForeground(Color.WHITE);
+            signInButton.setFocusPainted(false);
+            gbc.gridy = 4;
+            card.add(signInButton, gbc);
+
+            loginButton.addActionListener(e -> authenticate());
+            signInButton.addActionListener(e -> register());
+            passwordField.addActionListener(e -> authenticate());
+            usernameField.addActionListener(e -> passwordField.requestFocusInWindow());
+            getRootPane().setDefaultButton(loginButton);
+            background.add(card);
+            setContentPane(background);
+        }
+
+        private void authenticate() {
+            String username = usernameField.getText().trim();
+            char[] enteredPassword = passwordField.getPassword();
+            boolean valid = false;
+            try {
+                db.initializeDatabase();
+                if (LOGIN_USERNAME.equals(username) && LOGIN_PASSWORD.equals(new String(enteredPassword))) {
+                    valid = true;
+                } else {
+                    try (Connection conn = db.getConnection();
+                         PreparedStatement ps = conn.prepareStatement(
+                                 "SELECT password_hash FROM app_user WHERE username = ?")) {
+                        ps.setString(1, username);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            valid = rs.next() && rs.getString(1).equals(hashPassword(enteredPassword));
+                        }
+                    }
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not access the account database: " + ex.getMessage(),
+                        "Database error", JOptionPane.ERROR_MESSAGE);
+            }
+            java.util.Arrays.fill(enteredPassword, '\0');
+
+            if (valid) {
+                dispose();
+                new Swing().setVisible(true);
+            } else {
+                passwordField.setText("");
+                JOptionPane.showMessageDialog(this, "Incorrect username or password.",
+                        "Login failed", JOptionPane.ERROR_MESSAGE);
+                passwordField.requestFocusInWindow();
+            }
+        }
+
+        private void register() {
+            String username = usernameField.getText().trim();
+            char[] enteredPassword = passwordField.getPassword();
+            if (username.isEmpty() || username.length() > 50 || enteredPassword.length < 6) {
+                java.util.Arrays.fill(enteredPassword, '\0');
+                JOptionPane.showMessageDialog(this, "Enter a username (up to 50 characters) and a password with at least 6 characters.",
+                        "Check account details", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            try {
+                db.initializeDatabase();
+                try (Connection conn = db.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(
+                             "INSERT INTO app_user (username, password_hash) VALUES (?, ?)")) {
+                    ps.setString(1, username);
+                    ps.setString(2, hashPassword(enteredPassword));
+                    ps.executeUpdate();
+                }
+                passwordField.setText("");
+                JOptionPane.showMessageDialog(this, "Account created. Use Login next time.",
+                        "Sign In complete", JOptionPane.INFORMATION_MESSAGE);
+            } catch (SQLIntegrityConstraintViolationException ex) {
+                JOptionPane.showMessageDialog(this, "That username is already registered.",
+                        "Sign In failed", JOptionPane.WARNING_MESSAGE);
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not save the account: " + ex.getMessage(),
+                        "Database error", JOptionPane.ERROR_MESSAGE);
+            } finally {
+                java.util.Arrays.fill(enteredPassword, '\0');
+            }
+        }
+
+        private static String hashPassword(char[] password) {
+            try {
+                byte[] bytes = new String(password).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+                StringBuilder hex = new StringBuilder(64);
+                for (byte b : digest) hex.append(String.format("%02x", b));
+                java.util.Arrays.fill(bytes, (byte) 0);
+                return hex.toString();
+            } catch (java.security.NoSuchAlgorithmException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }
     }
 }
