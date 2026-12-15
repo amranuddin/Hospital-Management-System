@@ -9,6 +9,24 @@ An interactive **Hospital Management Mini System** developed as an academic proj
 The project provides a structured solution for managing patient records, doctor information, and appointment scheduling, with database integration for persistent data storage and retrieval.
 
 ---
+## 👥 Our Development Team
+
+<table align="center">
+  <tr>
+    <td align="center" width="200">
+      <img src="images/member1.jpg" width="150" height="150" alt="Amran Uddin">
+      <br><br>
+      <b>Amran Uddin</b>
+    </td>
+    <td align="center" width="200">
+      <img src="images/member2.jpeg" width="150" height="150" alt="Fahad Ferdous Jahid">
+      <br><br>
+      <b>Fahad Ferdous Jahid</b>
+    </td>
+  </tr>
+</table>
+
+
 
 ## 🛠️ OOP Implementation in This Project
 
@@ -104,19 +122,4 @@ Key database capabilities include:
 - Develop an interactive desktop-based hospital management solution.
 
 ---
-## 👥 Our Development Team
 
-<table align="center">
-  <tr>
-    <td align="center" width="200">
-      <img src="images/member1.jpg" width="150" height="150" alt="Amran Uddin">
-      <br><br>
-      <b>Amran Uddin</b>
-    </td>
-    <td align="center" width="200">
-      <img src="images/member2.jpeg" width="150" height="150" alt="Fahad Ferdous Jahid">
-      <br><br>
-      <b>Fahad Ferdous Jahid</b>
-    </td>
-  </tr>
-</table>
