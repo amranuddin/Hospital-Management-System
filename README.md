@@ -18,16 +18,51 @@ It combines OOP concepts with database management concepts to demonstrate practi
 
 ## 👥 Our Development Team
 
-\<table align="center">   \<tr>     \<td align="center" width="200">       \<img src="./images/member1.jpeg" width="150" height="170" alt="Amran Uddin">\<br>       \<b>Amran Uddin\</b>\<br>       \<sub>Team Leader\</sub>     \</td>     \<td align="center" width="200">       \<img src="./images/member2.jpeg" width="150" height="170" alt="Fahad Ferdous Jahid">\<br>       \<b>Fahad Ferdous Jahid\</b>\<br>       \<sub>Team Member\</sub>     \</td>     \<td align="center" width="200">       \<b>Jannatul Mariya\</b>\<br>       \<sub>Team Member\</sub>     \</td>   \</tr> \</table>
+<table align="center">
+  <tr>
+    <td align="center" width="200">
+      <img src="./images/member1.jpeg" width="150" height="170" alt="Amran Uddin"><br>
+      <b>Amran Uddin</b><br>
+      <sub>Team Leader</sub>
+    </td>
+    <td align="center" width="200">
+      <img src="./images/member2.jpeg" width="150" height="170" alt="Fahad Ferdous Jahid"><br>
+      <b>Fahad Ferdous Jahid</b><br>
+      <sub>Team Member</sub>
+    </td>
+    <td align="center" width="200">
+      <b>Jannatul Mariya</b><br>
+      <sub>Team Member</sub>
+    </td>
+  </tr>
+</table>
 
 ## 🎓 Project Supervision
 
 This academic project was completed under the supervision of the following faculty members.
 
-**Department of Computer Science and Engineering (CSE)**
-**Metropolitan University, Bangladesh**
+<p align="center">
+  <b>Department of Computer Science and Engineering (CSE)</b><br>
+  <b>Metropolitan University, Bangladesh</b>
+</p>
 
-\<table align="center">   \<tr>     \<th align="center">Supervisor\</th>     \<th align="center">Designation\</th>     \<th align="center">Supervision Area\</th>   \</tr>   \<tr>     \<td align="center">\<b>Golam Mostofa Naeem\</b>\</td>     \<td align="center">Lecturer\</td>     \<td align="center">Object-Oriented Programming (OOP)\</td>   \</tr>   \<tr>     \<td align="center">\<b>Shrabanti Chowdhury\</b>\</td>     \<td align="center">Lecturer\</td>     \<td align="center">Database Management System (DBMS)\</td>   \</tr> \</table>
+<table align="center">
+  <tr>
+    <th align="center">Supervisor</th>
+    <th align="center">Designation</th>
+    <th align="center">Supervision Area</th>
+  </tr>
+  <tr>
+    <td align="center"><b>Golam Mostofa Naeem</b></td>
+    <td align="center">Lecturer</td>
+    <td align="center">Object-Oriented Programming (OOP)</td>
+  </tr>
+  <tr>
+    <td align="center"><b>Shrabanti Chowdhury</b></td>
+    <td align="center">Lecturer</td>
+    <td align="center">Database Management System (DBMS)</td>
+  </tr>
+</table>
 
 ## ✨ Key Features
 
