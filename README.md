@@ -1,267 +1,199 @@
 # 🏥 Hospital Management Mini System
+
 ### OOP & DBMS Academic Project
 
-<p align="center">
-  <a href="https://hms-kitten-5b6d93.netlify.app/">
-    🌐 <strong>Visit Live Demo Website</strong>
-  </a>
-</p>
+\<p align="center">
+&#x20; \<a href="[https://hms-kitten-5b6d93.netlify.app/](https://hms-kitten-5b6d93.netlify.app/)">
+&#x20;   \<strong>🌐 Live Demo Website\</strong>
+&#x20; \</a>
+\</p>
 
-An interactive **Hospital Management Mini System** developed as an academic project using **Java, Object-Oriented Programming (OOP), and Database Management System (DBMS)** concepts.
+## 📖 Project Overview
 
-The project aims to simplify essential hospital administrative activities, including patient registration, doctor management, appointment scheduling, and database record management.
+The **Hospital Management Mini System** is an academic project developed using Java, Object-Oriented Programming (OOP), MySQL, and SQL.
 
-It demonstrates fundamental OOP principles, MVC architectural design, relational database concepts, and SQL operations through a desktop-based application.
+The project demonstrates how a hospital management system can organize patient information, doctor details, appointments, and other hospital-related records through a graphical user interface.
 
----
+It combines OOP concepts with database management concepts to demonstrate practical software development and database operations.
 
 ## 👥 Our Development Team
 
-<table align="center">
-  <tr>
-    <td align="center" width="220">
-      <img src="./images/member1.jpeg" width="150" height="170" alt="Amran Uddin">
-      <br><br>
-      <strong>Amran Uddin</strong>
-    </td>
-    <td align="center" width="220">
-      <img src="./images/member2.jpeg" width="150" height="170" alt="Fahad Ferdous Jahid">
-      <br><br>
-      <strong>Fahad Ferdous Jahid</strong>
-    </td>
-    <td align="center" width="220">
-      <br><br><br>
-      <strong>Jannatul Mariya</strong>
-      <br>
-      <sub>Team Member</sub>
-    </td>
-  </tr>
-</table>
+\<table align="center">   \<tr>     \<td align="center" width="200">       \<img src="./images/member1.jpeg" width="150" height="170" alt="Amran Uddin">\<br>       \<b>Amran Uddin\</b>\<br>       \<sub>Team Leader\</sub>     \</td>     \<td align="center" width="200">       \<img src="./images/member2.jpeg" width="150" height="170" alt="Fahad Ferdous Jahid">\<br>       \<b>Fahad Ferdous Jahid\</b>\<br>       \<sub>Team Member\</sub>     \</td>     \<td align="center" width="200">       \<b>Jannatul Mariya\</b>\<br>       \<sub>Team Member\</sub>     \</td>   \</tr> \</table>
 
----
+## 🎓 Project Supervision
 
-## 👨‍🏫 Project Supervision
+This academic project was completed under the supervision of the following faculty members.
 
-<table align="center">
-  <tr>
-    <td align="center" width="250">
-      <strong>Golam Mostofa Naeem</strong>
-      <br>
-      <sub>Lecturer</sub>
-      <br>
-      <sub>OOP Project Supervision</sub>
-    </td>
-    <td align="center" width="250">
-      <strong>Shrabanti Chowdhury</strong>
-      <br>
-      <sub>Lecturer</sub>
-      <br>
-      <sub>DBMS Project Supervision</sub>
-    </td>
-  </tr>
-</table>
+**Department of Computer Science and Engineering (CSE)**
+**Metropolitan University, Bangladesh**
 
----
+\<table align="center">   \<tr>     \<th align="center">Supervisor\</th>     \<th align="center">Designation\</th>     \<th align="center">Supervision Area\</th>   \</tr>   \<tr>     \<td align="center">\<b>Golam Mostofa Naeem\</b>\</td>     \<td align="center">Lecturer\</td>     \<td align="center">Object-Oriented Programming (OOP)\</td>   \</tr>   \<tr>     \<td align="center">\<b>Shrabanti Chowdhury\</b>\</td>     \<td align="center">Lecturer\</td>     \<td align="center">Database Management System (DBMS)\</td>   \</tr> \</table>
 
-## 🛠️ OOP Implementation
-
-This project demonstrates the four fundamental pillars of Object-Oriented Programming.
-
-### 1. Encapsulation
-- Patient and Doctor attributes are declared as `private`.
-- Getter and setter methods provide controlled access to object attributes.
-- Helps protect object data from direct external modification.
-
-### 2. Inheritance
-- The main UI class extends Java Swing's `JFrame` class.
-- Example: `public class Project extends JFrame`
-- Inherits window management and GUI functionalities from `JFrame`.
-
-### 3. Polymorphism
-- Method overriding is implemented through the `toString()` method in the `Patient` and `Doctor` model classes.
-- Provides meaningful object representations in components such as `JComboBox`.
-
-### 4. Abstraction
-- Separates user interface operations from internal business logic.
-- Allows the View to interact with system-level methods without handling all underlying processing details.
-
----
-
-## 🎯 Core Feature Modules
+## ✨ Key Features
 
 ### 1. Patient Registration
-- Collects patient information, including name, age, gender, phone, address, blood group, and symptoms.
-- Uses exception handling, including `NumberFormatException`, for numeric input validation.
-- Stores patient information in the database.
-- Updates patient records and appointment selection components after registration.
+
+- Register new patients with relevant information.
+- Store patient details in the database.
+- Retrieve and display patient records.
+- Handle invalid numeric input using exception handling.
 
 ### 2. Doctor Management
-- Maintains doctor information and professional details.
-- Includes medical specializations such as Cardiologist, Pediatrician, and Neurologist.
-- Stores information such as doctor name, specialization, available time, phone, email, chamber number, and consultation fee.
+
+- Maintain doctor information.
+- Display doctor profiles and specializations.
+- Organize doctor-related information.
 
 ### 3. Doctor Appointment Scheduler
-- Retrieves registered patient records for appointment selection.
-- Connects patient and doctor information through appointment records.
-- Supports appointment scheduling.
-- Generates an appointment confirmation slip through a modal dialog.
+
+- Select patients dynamically.
+- Choose doctors based on their specializations.
+- Display chamber and appointment information.
+- Schedule appointments and show confirmation details.
 
 ### 4. Database Management
-- Stores and retrieves hospital-related records.
-- Maintains structured patient, doctor, appointment, bed, staff, and billing information.
-- Uses relational database constraints to maintain data consistency.
 
----
+- Store and retrieve hospital-related records.
+- Maintain persistent data using MySQL.
+- Perform database operations using SQL.
 
-## 🏗️ Architectural Pattern (MVC)
+## 🧩 Object-Oriented Programming (OOP) Concepts
 
-The application follows the **Model-View-Controller (MVC)** architectural pattern and the Separation of Concerns principle.
+The project demonstrates the four fundamental principles of OOP.
 
-| MVC Component | Implementation | Responsibility |
-|---|---|---|
-| Model | `Patient`, `Doctor` | Represents application data and attributes |
-| Controller / Core Engine | `HospitalSystem` | Handles business logic and application operations |
-| View | `Project` / Swing UI | Displays the graphical user interface |
-| Database Layer | MySQL operations | Stores and retrieves application records |
+| OOP Concept   | Implementation                                                                               |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| Encapsulation | Private attributes with getter and setter methods in classes such as `Patient` and `Doctor`. |
+| Inheritance   | The `Project` class extends `JFrame`.                                                        |
+| Polymorphism  | Method overriding, including `toString()` in relevant classes.                               |
+| Abstraction   | Separating user interface operations from core application logic.                            |
 
-This structure helps separate data management, business logic, and user interface responsibilities.
+## 🏗️ MVC Architecture
 
----
+The project follows an MVC-inspired structure to organize application components.
 
-## 🗄️ Database Integration (DBMS)
+| Component               | Implementation                         |
+| ----------------------- | -------------------------------------- |
+| Model                   | `Patient`, `Doctor`                    |
+| Controller / Core Logic | `HospitalSystem`                       |
+| View                    | `Project` and Java Swing UI components |
+| Database Layer          | MySQL database and SQL operations      |
 
-The project uses **MySQL** as its Relational Database Management System (RDBMS) for storing and managing hospital information.
+## 🗄️ Database Management System (DBMS)
 
-### Database Information
+**Database Name:** `hospital_management`
+**DBMS:** MySQL
+**Query Language:** SQL
 
-| Property | Specification |
-|---|---|
-| Database Name | `hospital_management` |
-| DBMS | MySQL |
-| Database Type | Relational Database |
-| Query Language | SQL |
+The project uses SQL (Structured Query Language) to create and manage the database, define tables, insert records, update information, delete records, and retrieve data.
 
-### Database Schema
+### Database Tables
 
-The database consists of seven tables:
+The database schema contains seven tables:
 
-| Table Name | Description |
-|---|---|
-| `app_user` | Stores user account and authentication-related information |
-| `patient` | Stores patient personal and medical information |
-| `doctor` | Stores doctor profiles and professional information |
-| `appointment` | Stores patient-doctor appointment records |
-| `bed` | Stores bed, room, and facility information |
-| `staff_member` | Stores hospital staff information |
-| `bill` | Stores patient billing and payment information |
+| No. | Table Name     | Purpose                                                      |
+| --- | -------------- | ------------------------------------------------------------ |
+| 1   | `app_user`     | Stores application user credentials and account information. |
+| 2   | `patient`      | Stores patient information.                                  |
+| 3   | `doctor`       | Stores doctor details and specialization information.        |
+| 4   | `appointment`  | Stores patient-doctor appointment records.                   |
+| 5   | `bed`          | Stores bed and room-related information.                     |
+| 6   | `staff_member` | Stores hospital staff information.                           |
+| 7   | `bill`         | Stores patient billing information.                          |
 
-### SQL Concepts Implemented
+### SQL Commands Used
 
-#### 1. Data Definition Language (DDL)
-Used to define and manage database structures.
+**1. DDL (Data Definition Language)**
+
+Used to define and modify database structures.
 
 - `CREATE DATABASE`
 - `CREATE TABLE`
 - `USE`
 
-#### 2. Data Manipulation Language (DML)
-Used to insert, modify, and delete records.
+**2. DML (Data Manipulation Language)**
+
+Used to insert, update, and delete records.
 
 - `INSERT`
 - `UPDATE`
 - `DELETE`
 
-#### 3. Data Query Language (DQL)
+**3. DQL (Data Query Language)**
+
 Used to retrieve information from database tables.
 
 - `SELECT`
-- `SELECT *`
 
-#### 4. Database Constraints
+### SQL Concepts Implemented
 
-The following constraints are used in the database schema:
+- Primary Key (`PRIMARY KEY`)
+- Foreign Key (`FOREIGN KEY`)
+- Unique Constraint (`UNIQUE`)
+- Not Null Constraint (`NOT NULL`)
+- Default Constraint (`DEFAULT`)
+- Auto Increment (`AUTO_INCREMENT`)
+- Database and table creation
+- Data insertion, updating, deletion, and retrieval
+- Relationships between database tables
 
-- **PRIMARY KEY:** Uniquely identifies each record.
-- **FOREIGN KEY:** Establishes relationships between tables.
-- **UNIQUE:** Prevents duplicate usernames in the `app_user` table.
-- **NOT NULL:** Ensures required fields contain values.
-- **DEFAULT:** Assigns predefined values when no explicit value is provided.
+### Foreign Key Relationships
 
-#### 5. Keys and Relationships
+The database schema defines the following relationships:
 
-The database uses `AUTO_INCREMENT` primary keys for automatic record identification.
+- `appointment.patient_id` references `patient.patient_id`.
+- `appointment.doctor_id` references `doctor.doctor_id`.
+- `bill.patient_id` references `patient.patient_id`.
 
-Implemented foreign key relationships:
+These relationships connect appointment and billing records with their corresponding patient and doctor records.
 
-| Parent Table | Child Table | Relationship |
-|---|---|---|
-| `patient` | `appointment` | One-to-Many |
-| `doctor` | `appointment` | One-to-Many |
-| `patient` | `bill` | One-to-Many |
+### SQL Data Types
 
-These relationships help maintain referential integrity between related records.
+The database uses several SQL data types, including:
 
-#### 6. SQL Data Types
+`INT`, `VARCHAR`, `DECIMAL`, `DATE`, `TIME`, `BOOLEAN`, and `TIMESTAMP`.
 
-The database uses different SQL data types according to the requirements of each field:
+## 🛠️ Technologies Used
 
-- `INT`
-- `VARCHAR`
-- `DECIMAL`
-- `DATE`
-- `TIME`
-- `BOOLEAN`
-- `TIMESTAMP`
+| Technology   | Purpose                               |
+| ------------ | ------------------------------------- |
+| Java         | Application development               |
+| Java Swing   | Graphical User Interface (GUI)        |
+| MySQL        | Database Management System            |
+| SQL          | Database creation and data operations |
+| NetBeans IDE | Development environment               |
+| Git & GitHub | Version control and project hosting   |
 
----
+## 🎯 Project Objectives
 
-## ⚙️ Technical Specifications
-
-| Category | Technology / Concept |
-|---|---|
-| Programming Language | Java |
-| GUI Framework | Java Swing |
-| OOP Concepts | Encapsulation, Inheritance, Polymorphism, Abstraction |
-| Architecture | Model-View-Controller (MVC) |
-| Design Principle | Separation of Concerns |
-| Data Structures | ArrayList |
-| Database Management System | MySQL |
-| Database Architecture | Relational Database (RDBMS) |
-| Query Language | SQL |
-| SQL Operations | DDL, DML, DQL |
-| Database Constraints | Primary Key, Foreign Key, UNIQUE, NOT NULL, DEFAULT |
-| Database Features | AUTO_INCREMENT, Referential Integrity |
-| SQL Data Types | INT, VARCHAR, DECIMAL, DATE, TIME, BOOLEAN, TIMESTAMP |
-| Exception Handling | Java Exception Handling |
-| Demo Website | Netlify |
-
----
-
-## 🎓 Project Objectives
-
-- Apply fundamental OOP principles in a practical application.
-- Understand MVC architecture and separation of concerns.
-- Develop a desktop-based hospital management application.
-- Implement database connectivity and persistent data storage.
-- Practice SQL commands and relational database management.
-- Understand primary keys, foreign keys, and database constraints.
-- Gain practical experience in Java Swing and MySQL integration.
-
----
+- Apply Object-Oriented Programming concepts in a practical application.
+- Understand database design and SQL operations.
+- Connect application logic with persistent database storage.
+- Develop a graphical user interface using Java Swing.
+- Gain practical experience in collaborative academic software development.
 
 ## 🚀 Future Improvements
 
-- Implement advanced search and filtering options.
-- Add more comprehensive appointment management.
-- Improve billing and payment management.
-- Introduce database normalization and indexing where appropriate.
-- Add reporting and hospital statistics.
-- Improve authentication and access control.
+- Add advanced patient search and filtering.
+- Improve user authentication and authorization.
+- Expand appointment management functionality.
+- Add comprehensive billing and payment management.
+- Improve database reporting and data analysis.
+- Enhance the user interface and overall system usability.
+
+## 🌐 Live Demo
+
+Visit the project website:
+
+[Hospital Management System – Live Demo](https://hms-kitten-5b6d93.netlify.app/)
 
 ---
 
-<p align="center">
-  <strong>Hospital Management Mini System</strong>
-  <br>
-  <sub>An Academic Project Demonstrating OOP and DBMS Concepts</sub>
-</p>
+\<p align="center">
+&#x20; \<b>Department of Computer Science and Engineering (CSE)\</b>\<br>
+&#x20; Metropolitan University, Bangladesh
+\</p>
+
+\<p align="center">
+&#x20; Developed as an academic project demonstrating Object-Oriented Programming and Database Management System concepts.
+\</p>
