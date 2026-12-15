@@ -1,7 +1,7 @@
 # 🏥 Hospital Management Mini System (OOP & DBMS Academic Project)
 
 <p align="center">
-  👉 **Live Demo Website:** [https://hms-kitten-5b6d93.netlify.app/](https://hms-kitten-5b6d93.netlify.app/)
+  👉 **Live Demo Website:** [Hospital Management System](https://hms-kitten-5b6d93.netlify.app/)
 </p>
 
 An interactive **Hospital Management Mini System** developed as an academic project to streamline essential healthcare administrative workflows. The system combines **Object-Oriented Programming (OOP)** principles with **Database Management System (DBMS)** concepts and follows the **Model-View-Controller (MVC)** architectural design pattern.
@@ -102,3 +102,23 @@ Key database capabilities include:
 - Implement database connectivity and persistent data storage.
 - Practice CRUD-oriented data management.
 - Develop an interactive desktop-based hospital management solution.
+
+---
+
+## 👥 Our Development Team
+
+<p align="center">
+  <a href="https://github.com/amranuddin">
+    <img src="images/member1.jpeg" width="130" height="130" alt="Amran Uddin">
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="images/member2.jpeg" width="130" height="130" alt="Team Member 2">
+</p>
+
+<p align="center">
+  **Amran Uddin** &nbsp;&nbsp;&nbsp;&nbsp; **Member Name 2**
+</p>
+
+<p align="center">
+  Project Leader &nbsp;&nbsp;&nbsp;&nbsp; Developer
+</p>
