@@ -106,17 +106,23 @@ Key database capabilities include:
 ---
 ## 👥 Our Development Team
 
-<table align="center">
-  <tr>
-    <td align="center" width="200">
-      <img src="images/member1.jpg" width="150" alt="Team Member 1">
-      <b>Amran Uddin</b><br>
-      <sub>Team Member</sub>
-    </td>
-    <td align="center" width="200">
-      <img src="images/member2.jpeg" width="150" alt="Fahad Ferdous Jahid"><br>
-      <b>Fahad Ferdous Jahid</b><br>
-      <sub>Team Member</sub>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/amranuddin/Hospital-Management-System/main/images/member1.jpeg"
+       width="150" alt="Amran Uddin">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/amranuddin/Hospital-Management-System/main/images/member2.jpeg"
+       width="150" alt="Team Member 2">
+</p>
+
+<p align="center">
+  <b>Amran Uddin</b>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <b>Member Name 2</b>
+</p>
+
+<p align="center">
+  Team Member &nbsp;&nbsp;&nbsp;&nbsp; Team Member
+</p>
     </td>
   </tr>
 </table>
