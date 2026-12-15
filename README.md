@@ -13,15 +13,24 @@ The project provides a structured solution for managing patient records, doctor 
 
 <table align="center">
   <tr>
-    <td align="center" width="200">
-      <img src="images/member1.jpg" width="150" height="150" alt="Amran Uddin">
+    <td align="center" width="220">
+      <img
+        src="https://raw.githubusercontent.com/amranuddin/Hospital-Management-System/main/images/member1.jpg"
+        width="150"
+        height="150"
+        alt="Amran Uddin">
       <br><br>
-      <b>Amran Uddin</b>
+      <strong>Amran Uddin</strong>
     </td>
-    <td align="center" width="200">
-      <img src="images/member2.jpeg" width="150" height="150" alt="Fahad Ferdous Jahid">
+
+    <td align="center" width="220">
+      <img
+        src="https://raw.githubusercontent.com/amranuddin/Hospital-Management-System/main/images/member2.jpeg"
+        width="150"
+        height="150"
+        alt="Fahad Ferdous Jahid">
       <br><br>
-      <b>Fahad Ferdous Jahid</b>
+      <strong>Fahad Ferdous Jahid</strong>
     </td>
   </tr>
 </table>
