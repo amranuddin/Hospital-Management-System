@@ -27,6 +27,27 @@ The project provides a structured solution for managing patient records, doctor 
 </table>
 
 
+## 👨‍🏫 Project Supervision
+
+<table align="center">
+  <tr>
+    <td align="center" width="250">
+      <strong>Golam Mostofa Naeem</strong>
+      <br>
+      <sub>Lecturer</sub>
+      <br>
+      <sub>OOP Project Supervision</sub>
+    </td>
+    <td align="center" width="250">
+      <strong>Shrabanti Chowdhury</strong>
+      <br>
+      <sub>Lecturer</sub>
+      <br>
+      <sub>DBMS Project Supervision</sub>
+    </td>
+  </tr>
+</table>
+
 
 ## 🛠️ OOP Implementation in This Project
 
