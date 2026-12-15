@@ -110,9 +110,13 @@ Key database capabilities include:
   <tr>
     <td align="center" width="200">
       <img src="images/member1.jpg" width="150" height="150" alt="Amran Uddin">
+      <br><br>
+      <b>Amran Uddin</b>
     </td>
     <td align="center" width="200">
       <img src="images/member2.jpeg" width="150" height="150" alt="Fahad Ferdous Jahid">
+      <br><br>
+      <b>Fahad Ferdous Jahid</b>
     </td>
   </tr>
 </table>
