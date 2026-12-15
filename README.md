@@ -109,7 +109,7 @@ Key database capabilities include:
 <table align="center">
   <tr>
     <td align="center" width="200">
-      <img src="images/member1.jpg" width="150" alt="Amran Uddin"><br>
+      <img src="images/member1.jpg" width="150" alt="Team Member 1">
       <b>Amran Uddin</b><br>
       <sub>Team Member</sub>
     </td>
