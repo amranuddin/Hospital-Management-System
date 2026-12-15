@@ -40,27 +40,20 @@ It combines OOP concepts with database management concepts to demonstrate practi
 ## 🎓 Project Supervision
 
 This academic project was completed under the supervision of the following faculty members.
-
-<p align="center">
-  <b>Department of Computer Science and Engineering (CSE)</b><br>
-  <b>Metropolitan University, Bangladesh</b>
-</p>
-
 <table align="center">
   <tr>
-    <th align="center">Supervisor</th>
-    <th align="center">Designation</th>
-    <th align="center">Supervision Area</th>
-  </tr>
-  <tr>
-    <td align="center"><b>Golam Mostofa Naeem</b></td>
-    <td align="center">Lecturer</td>
-    <td align="center">Object-Oriented Programming (OOP)</td>
-  </tr>
-  <tr>
-    <td align="center"><b>Shrabanti Chowdhury</b></td>
-    <td align="center">Lecturer</td>
-    <td align="center">Database Management System (DBMS)</td>
+    <td align="center" width="300">
+      <b>Golam Mostofa Naeem</b><br>
+      <sub>Lecturer</sub><br>
+      <sub>Department of Computer Science and Engineering (CSE)</sub><br>
+      <sub>Metropolitan University, Bangladesh</sub>
+    </td>
+    <td align="center" width="300">
+      <b>Shrabanti Chowdhury</b><br>
+      <sub>Lecturer</sub><br>
+      <sub>Department of Computer Science and Engineering (CSE)</sub><br>
+      <sub>Metropolitan University, Bangladesh</sub>
+    </td>
   </tr>
 </table>
 
