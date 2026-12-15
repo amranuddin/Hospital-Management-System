@@ -24,6 +24,13 @@ The project provides a structured solution for managing patient records, doctor 
       <strong>Fahad Ferdous Jahid</strong>
     </td>
   </tr>
+    <tr>    
+      <td align="center" colspan="2">      
+        <br>      
+        <strong>Jannatul Mariya</strong>    
+        <br>       <sub>Team Member</sub> 
+      </td>  
+    </tr>
 </table>
 
 
