@@ -120,9 +120,6 @@ Key database capabilities include:
   <b>Member Name 2</b>
 </p>
 
-<p align="center">
-  Team Member &nbsp;&nbsp;&nbsp;&nbsp; Team Member
-</p>
     </td>
   </tr>
 </table>
