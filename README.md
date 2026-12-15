@@ -15,7 +15,7 @@ The project provides a structured solution for managing patient records, doctor 
 <table align="center">
   <tr>
     <td align="center" width="220">
-      <img src="./images/member1.jpeg" width="170" height="2000" alt="Amran Uddin">
+      <img src="./images/member1.jpeg" width="170" height="1800" alt="Amran Uddin">
       <br><br>
       <strong>Amran Uddin</strong>
     </td>
