@@ -9,28 +9,28 @@ An interactive **Hospital Management Mini System** developed as an academic proj
 The project provides a structured solution for managing patient records, doctor information, and appointment scheduling, with database integration for persistent data storage and retrieval.
 
 ---
-## 👥 Our Development Team
+
+## 👥 Our Team
 
 <table align="center">
   <tr>
     <td align="center" width="220">
-      <img src="./images/member1.jpeg" width="150" alt="Amran Uddin">
+      <img src="./images/member1.jpeg" width="150" height="150" alt="Amran Uddin">
       <br><br>
       <strong>Amran Uddin</strong>
     </td>
     <td align="center" width="220">
-      <img src="./images/member2.jpeg" width="150" alt="Fahad Ferdous Jahid">
+      <img src="./images/member2.jpeg" width="150" height="150" alt="Fahad Ferdous Jahid">
       <br><br>
       <strong>Fahad Ferdous Jahid</strong>
     </td>
+    <td align="center" width="220">
+      <br><br><br>
+      <strong>Jannatul Mariya</strong>
+      <br>
+      <sub>Team Member</sub>
+    </td>
   </tr>
-    <tr>    
-      <td align="center" colspan="2">      
-        <br>      
-        <strong>Jannatul Mariya</strong>    
-        <br>       <sub>Team Member</sub> 
-      </td>  
-    </tr>
 </table>
 
 
