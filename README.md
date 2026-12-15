@@ -104,21 +104,20 @@ Key database capabilities include:
 - Develop an interactive desktop-based hospital management solution.
 
 ---
-
 ## 👥 Our Development Team
 
 <p align="center">
-  <a href="https://github.com/amranuddin">
-    <img src="images/member1.jpeg" width="130" height="130" alt="Amran Uddin">
-  </a>
+  <img src="images/member1.jpeg" width="150" height="150" alt="Team Member 1">
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="images/member2.jpeg" width="130" height="130" alt="Team Member 2">
+  <img src="images/member2.jpeg" width="150" height="150" alt="Team Member 2">
 </p>
 
 <p align="center">
-  **Amran Uddin** &nbsp;&nbsp;&nbsp;&nbsp; **Member Name 2**
+  <b>Amran Uddin</b>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <b>Member Name 2</b>
 </p>
 
 <p align="center">
-  Project Leader &nbsp;&nbsp;&nbsp;&nbsp; Developer
+  Team Member &nbsp;&nbsp;&nbsp;&nbsp; Team Member
 </p>
