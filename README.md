@@ -21,12 +21,12 @@ It combines OOP concepts with database management concepts to demonstrate practi
 <table align="center">
   <tr>
     <td align="center" width="200">
-      <img src="./images/member1.jpeg" width="150" height="170" alt="Amran Uddin"><br>
+      <img src="./images/member1.jpeg" width="150" height="1700" alt="Amran Uddin"><br>
       <b>Amran Uddin</b><br>
       <sub>Team Leader</sub>
     </td>
     <td align="center" width="200">
-      <img src="./images/member2.jpeg" width="150" height="170" alt="Fahad Ferdous Jahid"><br>
+      <img src="./images/member2.jpeg" width="150" height="1700" alt="Fahad Ferdous Jahid"><br>
       <b>Fahad Ferdous Jahid</b><br>
       <sub>Team Member</sub>
     </td>
