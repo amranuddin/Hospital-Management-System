@@ -20,7 +20,7 @@ The project provides a structured solution for managing patient records, doctor 
       <strong>Amran Uddin</strong>
     </td>
     <td align="center" width="220">
-      <img src="./images/member2.jpeg" width="170" height="200" alt="Fahad Ferdous Jahid">
+      <img src="./images/member2.jpeg" width="170" height="1500" alt="Fahad Ferdous Jahid">
       <br><br>
       <strong>Fahad Ferdous Jahid</strong>
     </td>
