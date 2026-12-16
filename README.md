@@ -21,16 +21,16 @@ This academic project was completed under the supervision of the following facul
 <table align="center">
   <tr>
     <td align="center" width="400">
-    <img src="./images/oop_sir.jpeg" width="400" height="170" alt="Golam Mostofa Naeem"><br>
-    <b>Golam Mostofa Naeem</b><br>
-    <sub>Senior Lecturer</sub><br>
-    <sub>Department of Computer Science and Engineering</sub><br>
-    <sub>Metropolitan University, Bangladesh</sub><br>
-    <a href="https://www.linkedin.com/in/naeem118/" target="_blank">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="18" alt="LinkedIn">
-    </a>
-  </td>
-    <td align="center" width="300">
+      <img src="./images/oop_sir.jpeg" width="200" height="170" alt="Golam Mostofa Naeem"><br>
+      <b>Golam Mostofa Naeem</b><br>
+      <sub>Senior Lecturer</sub><br>
+      <sub>Department of Computer Science and Engineering</sub><br>
+      <sub>Metropolitan University, Bangladesh</sub><br>
+      <a href="https://www.linkedin.com/in/naeem118/" target="_blank">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="20" alt="LinkedIn">
+      </a>
+    </td>
+    <td align="center" width="400">
       <b>Shrabanti Chowdhury</b><br>
       <sub>Lecturer</sub><br>
       <sub>Department of Computer Science and Engineering</sub><br>
@@ -38,8 +38,6 @@ This academic project was completed under the supervision of the following facul
     </td>
   </tr>
 </table>
-
-
 
 ## 👥 Our Development Team
 
