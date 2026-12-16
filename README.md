@@ -26,8 +26,8 @@ This academic project was completed under the supervision of the following facul
       <sub>Senior Lecturer</sub><br>
       <sub>Department of Computer Science and Engineering</sub><br>
       <sub>Metropolitan University, Bangladesh</sub>
-      <a href="https://www.linkedin.com/in/naeem118/" target="_blank">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="30" alt="LinkedIn">
+     <a href="https://www.linkedin.com/in/naeem118/" target="_blank">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="18" alt="LinkedIn">
 </a>
     </td>
     <td align="center" width="300">
