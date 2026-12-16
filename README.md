@@ -52,6 +52,9 @@ This academic project was completed under the supervision of the following facul
     <td align="center" width="250">
       <img src="./images/member2.jpeg" width="150" height="1700" alt="Fahad Ferdous Jahid"><br>
       <b>Fahad Ferdous Jahid</b><br>
+      <a href="https://www.linkedin.com/in/fahad-ferdous-jahid-3937193a8/" target="_blank">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="30" alt="LinkedIn">
+</a>
     </td>
     <td align="center" width="200">
        <img src="./images/member3.jpeg" width="150" height="1700" alt="Jannatul Mariya"><br>
