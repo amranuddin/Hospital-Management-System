@@ -30,7 +30,7 @@ This academic project was completed under the supervision of the following facul
       </a>
     </td>
     <td align="center" width="400">
-        <img src="./images/dbms_mam.jpeg" width="200" height="170" alt="Shrabanti Chowdhury"><br>
+        <img src="./images/dbms_mam.jpeg" width="200" height="270" alt="Shrabanti Chowdhury"><br>
       <b>Shrabanti Chowdhury</b><br>
       <sub>Senior Lecturer</sub><br>
       <sub>Department of Computer Science and Engineering</sub><br>
