@@ -1,4 +1,4 @@
-# 🏥 Hospital Management Mini System (### OOP & DBMS Academic Project)
+# 🏥 Hospital Management Mini System (OOP & DBMS Academic Project)
 
 
 <p align="center">
