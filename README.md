@@ -17,26 +17,27 @@ It combines OOP concepts with database management concepts to demonstrate practi
 ## 🎓 Project Supervision
 
 This academic project was completed under the supervision of the following faculty members.
+
 <table align="center">
   <tr>
     <td align="center" width="400">
-      <img src="./images/oop_sir.jpeg" width="200" height="170" alt="Golam Mostofa Naeem"><br>
+      <img src="./images/oop_sir.jpeg" width="200" height="200" alt="Golam Mostofa Naeem"><br>
       <b>Golam Mostofa Naeem</b><br>
       <sub>Senior Lecturer</sub><br>
       <sub>Department of Computer Science and Engineering</sub><br>
-      <sub>Metropolitan University, Bangladesh</sub><br>
+      <sub>Metropolitan University, Bangladesh</sub><br><br>
       <a href="https://www.linkedin.com/in/naeem118/" target="_blank">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="30" alt="LinkedIn">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="25" alt="LinkedIn">
       </a>
     </td>
     <td align="center" width="400">
-        <img src="./images/dbms_mam.jpeg" width="200" height="270" alt="Shrabanti Chowdhury"><br>
+      <img src="./images/dbms_mam.jpeg" width="200" height="200" alt="Shrabanti Chowdhury"><br>
       <b>Shrabanti Chowdhury</b><br>
       <sub>Senior Lecturer</sub><br>
       <sub>Department of Computer Science and Engineering</sub><br>
-      <sub>Metropolitan University, Bangladesh</sub>
-       <a href="https://www.linkedin.com/in/shrabanti-chowdhury-7bb7541a0/" target="_blank">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="30" alt="LinkedIn">
+      <sub>Metropolitan University, Bangladesh</sub><br><br>
+      <a href="https://www.linkedin.com/in/shrabanti-chowdhury-7bb7541a0/" target="_blank">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="25" alt="LinkedIn">
       </a>
     </td>
   </tr>
