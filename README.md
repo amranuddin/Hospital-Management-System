@@ -62,7 +62,9 @@ This academic project was completed under the supervision of the following facul
     <td align="center" width="200">
        <img src="./images/member3.jpeg" width="150" height="1700" alt="Jannatul Mariya"><br>
       <b>Jannatul Maria</b><br>
-      
+      <a href="https://bd.linkedin.com/in/jannatul-maria-2564b2432" target="_blank">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" width="30" alt="LinkedIn">
+</a>
     </td>
   </tr>
 </table>
