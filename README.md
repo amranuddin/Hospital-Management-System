@@ -20,7 +20,7 @@ It combines OOP concepts with database management concepts to demonstrate practi
 This academic project was completed under the supervision of the following faculty members.
 <table align="center">
   <tr>
-    <td align="center" width="300">
+    <td align="center" width="400">
        <img src="./images/oop_sir.jpeg" width="200" height="1700" alt="Golam Mostofa Naeem"><br>
       <b>Golam Mostofa Naeem</b><br>
       <sub>Senior Lecturer</sub><br>
