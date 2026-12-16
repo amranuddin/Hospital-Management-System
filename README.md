@@ -23,7 +23,6 @@ It combines OOP concepts with database management concepts to demonstrate practi
     <td align="center" width="200">
       <img src="./images/member1.jpeg" width="150" height="1700" alt="Amran Uddin"><br>
       <b>Amran Uddin</b><br>
-      <sub>Team Leader</sub>
     </td>
     <td align="center" width="200">
       <img src="./images/member2.jpeg" width="150" height="1700" alt="Fahad Ferdous Jahid"><br>
@@ -31,6 +30,7 @@ It combines OOP concepts with database management concepts to demonstrate practi
       <sub>Team Member</sub>
     </td>
     <td align="center" width="200">
+       <img src="./images/member3.jpeg" width="150" height="1700" alt="Jannatul Mariya"><br>
       <b>Jannatul Mariya</b><br>
       <sub>Team Member</sub>
     </td>
