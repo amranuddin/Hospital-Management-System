@@ -21,7 +21,7 @@ This academic project was completed under the supervision of the following facul
 <table align="center">
   <tr>
     <td align="center" width="300">
-       <img src="./images/oop_sir.jpeg" width="150" height="1700" alt="Golam Mostofa Naeem"><br>
+       <img src="./images/oop_sir.jpeg" width="200" height="1700" alt="Golam Mostofa Naeem"><br>
       <b>Golam Mostofa Naeem</b><br>
       <sub>Senior Lecturer</sub><br>
       <sub>Department of Computer Science and Engineering</sub><br>
