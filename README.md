@@ -32,7 +32,7 @@ This academic project was completed under the supervision of the following facul
     </td>
     <td align="center" width="400">
       <b>Shrabanti Chowdhury</b><br>
-      <sub>Lecturer</sub><br>
+      <sub>Senior Lecturer</sub><br>
       <sub>Department of Computer Science and Engineering</sub><br>
       <sub>Metropolitan University, Bangladesh</sub>
     </td>
