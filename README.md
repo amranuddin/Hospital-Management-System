@@ -45,6 +45,9 @@ This academic project was completed under the supervision of the following facul
     <td align="center" width="200">
       <img src="./images/member1.jpeg" width="150" height="1700" alt="Amran Uddin"><br>
       <b>Amran Uddin</b><br>
+      <a href="https://www.linkedin.com/in/amran738/" target="_blank">
+    <img src="https://img.shields.io/badge/LinkedIn-Connect-blue?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn">
+  </a>
     </td>
     <td align="center" width="250">
       <img src="./images/member2.jpeg" width="150" height="1700" alt="Fahad Ferdous Jahid"><br>
