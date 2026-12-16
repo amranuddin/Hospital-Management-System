@@ -24,7 +24,7 @@ It combines OOP concepts with database management concepts to demonstrate practi
       <img src="./images/member1.jpeg" width="150" height="1700" alt="Amran Uddin"><br>
       <b>Amran Uddin</b><br>
     </td>
-    <td align="center" width="200">
+    <td align="center" width="250">
       <img src="./images/member2.jpeg" width="150" height="1700" alt="Fahad Ferdous Jahid"><br>
       <b>Fahad Ferdous Jahid</b><br>
     </td>
