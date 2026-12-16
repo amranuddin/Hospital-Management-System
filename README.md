@@ -6,7 +6,6 @@
     <strong>🌐 Live Demo Website</strong>
   </a>
 </p>
-
 ## 📖 Project Overview
 
 The **Hospital Management Mini System** is an academic project developed using Java, Object-Oriented Programming (OOP), MySQL, and SQL.
