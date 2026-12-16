@@ -1,6 +1,5 @@
-# 🏥 Hospital Management Mini System
+# 🏥 Hospital Management Mini System (### OOP & DBMS Academic Project)
 
-### OOP & DBMS Academic Project
 
 <p align="center">
   <a href="https://hms-kitten-5b6d93.netlify.app/" target="_blank">
