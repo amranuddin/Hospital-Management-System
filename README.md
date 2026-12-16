@@ -2,11 +2,11 @@
 
 ### OOP & DBMS Academic Project
 
-\<p align="center">
-&#x20; \<a href="[https://hms-kitten-5b6d93.netlify.app/](https://hms-kitten-5b6d93.netlify.app/)">
-&#x20;   \<strong>🌐 Live Demo Website\</strong>
-&#x20; \</a>
-\</p>
+<p align="center">
+  <a href="https://hms-kitten-5b6d93.netlify.app/" target="_blank">
+    <strong>🌐 Live Demo Website</strong>
+  </a>
+</p>
 
 ## 📖 Project Overview
 
