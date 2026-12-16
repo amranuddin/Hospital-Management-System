@@ -24,13 +24,13 @@ This academic project was completed under the supervision of the following facul
        <img src="./images/oop_sir.jpeg" width="150" height="1700" alt="Golam Mostofa Naeem"><br>
       <b>Golam Mostofa Naeem</b><br>
       <sub>Senior Lecturer</sub><br>
-      <sub>Department of Computer Science and Engineering (CSE)</sub><br>
+      <sub>Department of Computer Science and Engineering</sub><br>
       <sub>Metropolitan University, Bangladesh</sub>
     </td>
     <td align="center" width="300">
       <b>Shrabanti Chowdhury</b><br>
       <sub>Lecturer</sub><br>
-      <sub>Department of Computer Science and Engineering (CSE)</sub><br>
+      <sub>Department of Computer Science and Engineering</sub><br>
       <sub>Metropolitan University, Bangladesh</sub>
     </td>
   </tr>
